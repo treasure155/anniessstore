@@ -51,4 +51,4 @@ npm run typecheck
 
 ## Edit Held Password reset
 
-If the shop forgets the Edit Held Password, the request code (HR-…) is answered with the same tool used for eStock (`npm run held-password` in the eStock source folder), because both apps check codes with the same TechAlpha key.
+If the shop forgets the Edit Held Password, the request code (HR-…) is answered with `npm run held-password` (in this folder or the eStock one), because both apps check codes with the same TechAlpha key.
