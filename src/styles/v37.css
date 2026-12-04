@@ -1,0 +1,75 @@
+/* 3.7.0: profit on Home and Overview, all-time summary, activity log, buying a licence online. */
+
+/* Home card: the row takes 3 or 4 figures, and "this month" sits under it. */
+.hero-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.hero-month {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 2px 0 10px; padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 12px; background: rgba(255, 255, 255, .1); color: inherit; text-align: left; cursor: pointer;
+}
+.hero-month span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.hero-month small { font-size: 11px; color: rgba(255, 255, 255, .72); }
+.hero-month b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-month:hover { background: rgba(255, 255, 255, .16); }
+
+/* Overview: this month band, and the all-time page's strip of figures. */
+.month-band, .figure-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 14px 18px; margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: var(--r-lg, 14px); background: var(--surface);
+}
+.month-band > div, .figure-strip > div { display: flex; flex-direction: column; min-width: 140px; }
+.month-band span, .figure-strip span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.month-band b, .figure-strip b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.month-band small, .figure-strip small { color: var(--muted); font-size: 12px; }
+.month-band .btn { margin-left: auto; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ledger + .ledger { margin-top: -4px; }
+
+/* Activity log */
+.activity-tools select { min-width: 150px; }
+.act-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg, 14px); background: var(--surface); overflow: hidden; }
+.act-row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.act-row:first-child { border-top: 0; }
+.act-when { display: flex; flex-direction: column; font-size: 13px; }
+.act-when small { color: var(--muted); }
+.act-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.act-area { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.act-name { font-size: 14px; }
+.act-summary { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.act-changes { margin-top: 6px; border-collapse: collapse; font-size: 13px; }
+.act-changes th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 12px 2px 0; white-space: nowrap; vertical-align: top; }
+.act-changes td { padding: 2px 6px 2px 0; vertical-align: top; overflow-wrap: anywhere; }
+.act-changes s { color: var(--muted); }
+.act-changes .ic { color: var(--muted); }
+.pill-muted { background: var(--surface-3); color: var(--ink-2); }
+.center { text-align: center; }
+
+/* Buy a licence online */
+.plan-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0; }
+.plan-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; cursor: pointer;
+  border: 2px solid var(--brand); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left;
+}
+.plan-btn b { font-size: 18px; }
+.plan-btn span { font-size: 12.5px; color: var(--muted); }
+.plan-btn:hover { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); }
+.online-wait { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); margin: 6px 0; }
+.online-wait div { display: flex; flex-direction: column; }
+.online-wait small { font-size: 12.5px; }
+.online-wait .spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.vendor-sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.ok-text { color: var(--ok); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .act-row { grid-template-columns: 1fr; gap: 6px; }
+  .act-when { flex-direction: row; gap: 8px; align-items: baseline; }
+  .month-band { gap: 10px 18px; }
+  .month-band > div { min-width: 120px; }
+  .month-band .btn { margin-left: 0; width: 100%; }
+  .activity-tools select { min-width: 0; flex: 1 1 45%; }
+}
+
+/* Annies Cosmetics: the emblem already has its purple ground, so no white tile around it. */
+.auth-logo { background: transparent; padding: 0; }
+.auth-banner { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 12px; box-shadow: 0 8px 30px rgb(0 0 0 / .35); }
+.appbar-brand img { background: transparent; padding: 0; }

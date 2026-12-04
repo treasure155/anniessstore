@@ -1,0 +1,115 @@
+# Builds Annies Cosmetics for Windows and macOS on GitHub's machines and publishes
+# the GitHub Release in this repo (treasure155/anniessstore), including the signed
+# update files that installed copies download automatically.
+#
+# Order: 1) prepare - checks the update key secrets, then creates the release as a
+#                     DRAFT (invisible to installed apps).
+#        2) build   - the Windows and Mac installers are added to that draft.
+#        3) publish - the draft becomes the "latest" release, so installed apps
+#                     only ever see a complete release.
+# Release each version once: never "Re-run all jobs" on a published release
+# (use "Re-run failed jobs"), or the update files stop matching.
+#
+# Trigger: `npm run release` (pushes a tag like v1.0.1), or run it by hand from Actions.
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the update key is set up
+        shell: bash
+        env:
+          UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          UPDATER_PW: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if grep -q '"pubkey": "UNSET"' src-tauri/tauri.conf.json; then
+            echo "::error::Update public key missing. On the admin Mac run: npm run setup-keys, then commit and push."; exit 1
+          fi
+          if [ -z "$UPDATER_KEY" ] || [ -z "$UPDATER_PW" ]; then
+            echo "::error::GitHub secrets TAURI_SIGNING_PRIVATE_KEY / TAURI_SIGNING_PRIVATE_KEY_PASSWORD are missing. On the admin Mac run: npm run setup-keys"; exit 1
+          fi
+
+      - name: Create the draft release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          EXISTING=$(gh api "repos/$REPO/releases?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | [.id, .draft] | @tsv" 2>/dev/null | head -1 || true)
+          if [ -n "$EXISTING" ]; then
+            ID=$(cut -f1 <<<"$EXISTING"); DRAFT=$(cut -f2 <<<"$EXISTING")
+            if [ "$DRAFT" != "true" ]; then
+              echo "::error::$TAG is already published. Raise the version in package.json, src-tauri/tauri.conf.json and src-tauri/Cargo.toml, then npm run release."; exit 1
+            fi
+            echo "Reusing the draft release $TAG ($ID)"
+          else
+            BODY=$'**Windows:** download the `.exe` (or `.msi`).\n**Mac:** download the `.dmg`.\nAlready installed? Annies Cosmetics offers this update by itself (Settings → Updates).'
+            ID=$(gh api -X POST "repos/$REPO/releases" -f tag_name="$TAG" -f name="Annies Cosmetics $TAG" -f body="$BODY" -F draft=true -F prerelease=false --jq .id)
+            echo "Created the draft release $TAG ($ID)"
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest          # one .dmg for Apple Silicon and Intel Macs
+            args: --target universal-apple-darwin
+          - platform: windows-latest        # .exe (NSIS) and .msi installers
+            args: ''
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          updaterJsonPreferNsis: true
+          args: ${{ matrix.args }} --config src-tauri/tauri.updater.conf.json
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PATCH "repos/${{ github.repository }}/releases/${{ needs.prepare.outputs.release_id }}" -F draft=false -f make_latest=true --jq '.html_url'

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Annies Cosmetics",
+  "version": "1.0.0",
+  "identifier": "online.techalphahub.anniescosmetics",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Annies Cosmetics",
+        "width": 1320,
+        "height": 840,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' asset: data: blob:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "dmg",
+      "app",
+      "msi",
+      "nsis"
+    ],
+    "category": "Business",
+    "publisher": "TechAlpha Global Concept",
+    "copyright": "\u00a9 2026 TechAlpha Global Concept for Annies Cosmetics",
+    "shortDescription": "Stock, sales and receipts for Annies Cosmetics",
+    "longDescription": "Offline inventory, point of sale, receipts and reports built for Annies Cosmetics. Owner, manager and cashier accounts.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/treasure155/anniessstore/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDcyNTRDQ0Y1QjdENzk5RDgKUldUWW1kZTM5Y3hVY2tuL2ptd3lDZXhEd1N2bVk5QWtmZERZeFVhTVEwNEJNZkpCcXJZRkxvMi8K",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

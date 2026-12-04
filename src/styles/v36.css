@@ -1,0 +1,61 @@
+/* v3.6: selling units, held receipt protection, catalogue and Excel */
+
+/* POS unit picker */
+.unit-picker .qty-field { align-items: flex-start; }
+.stepper.big button { width: 40px; height: 40px; }
+.stepper.big input { width: 72px; height: 40px; border: 0; text-align: center; font: inherit; font-size: 17px; font-weight: 700; background: transparent; color: var(--ink); }
+.unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.unit-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; min-height: 72px; border: 1px solid var(--line-strong); border-radius: var(--r, 8px); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.unit-btn b { font-size: 15px; text-transform: capitalize; }
+.unit-btn span { font-weight: 700; color: var(--brand-text); }
+.unit-btn small { color: var(--ink-2); font-size: 12px; }
+.unit-btn:hover, .unit-btn:focus-visible { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+.tile-foot .per { font-weight: 500; color: var(--ink-2); font-size: 11px; }
+.tline-unit.is-select { font: inherit; font-size: 12.5px; color: var(--ink-2); border: 1px dashed var(--line-strong); background: transparent; border-radius: 4px; padding: 1px 4px; max-width: 120px; }
+.tline-unit.is-select:focus-visible { outline: 2px solid var(--brand); }
+
+/* Held receipt banner on the ticket */
+.held-banner { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: var(--r, 8px); background: var(--warn-soft); color: var(--ink); }
+.held-banner > svg { flex: none; margin-top: 2px; color: var(--warn); }
+.held-banner div { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.held-banner span { font-size: 12.5px; color: var(--ink-2); }
+.held-banner .btn { flex: none; }
+
+/* Units editor in the item form */
+.units-table input { width: 100%; min-width: 72px; }
+.units-table td.center { text-align: center; }
+.table-compact th, .table-compact td { padding: 6px 8px; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.row-actions .muted { flex-basis: 100%; }
+
+/* Excel */
+.excel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.import-preview { max-height: 42vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--r, 8px); }
+.import-preview tr.is-bad td { background: var(--bad-soft, #fdecec); }
+
+/* Edit Held Password */
+.code-box { font-family: 'Courier Prime', ui-monospace, monospace; font-size: 18px; letter-spacing: .04em; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--r, 8px); background: var(--surface-2); word-break: break-all; user-select: all; }
+textarea.code-input { font-family: 'Courier Prime', ui-monospace, monospace; letter-spacing: .03em; }
+.audit-list td small { display: block; }
+
+@media (max-width: 640px) {
+  .unit-grid { grid-template-columns: 1fr 1fr; }
+  .held-banner { flex-wrap: wrap; }
+  .held-banner .btn { width: 100%; }
+  .units-table thead { display: none; }
+  .units-table tr[data-urow] { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .units-table td { display: flex !important; flex-direction: column; gap: 2px; min-width: 0; padding: 0 !important; }
+  .units-table td[data-label]::before { content: attr(data-label) !important; font-size: 12px; }
+  .units-table td.center { flex-direction: row; align-items: center; gap: 8px; }
+  .units-table input, .units-table input[data-u] { min-width: 0 !important; max-width: none !important; width: 100%; }
+  .units-table .input-affix { min-width: 0; }
+}
+.units-table input[data-u="name"] { min-width: 120px; }
+.units-table input[data-u="factor"], .units-table input[data-u="wmin"] { min-width: 64px; max-width: 90px; }
+[data-uconv] { white-space: pre-line; }
+
+/* 3.6.1: quick-add units, demo levels */
+.unit-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.unit-chips .chip { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+.unit-chips .chip:hover, .unit-chips .chip:focus-visible { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+.type-actions { display: flex; flex-wrap: wrap; gap: 6px; }
