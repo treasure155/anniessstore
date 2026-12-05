@@ -3,6 +3,8 @@ import '@fontsource/libre-franklin/500.css';
 import '@fontsource/libre-franklin/600.css';
 import '@fontsource/libre-franklin/700.css';
 import '@fontsource/libre-franklin/800.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
 import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/700.css';
 import './styles/base.css';
@@ -16,6 +18,7 @@ import './styles/app2.css';
 import './styles/v36.css';
 import './styles/calculator.css';
 import './styles/v37.css';
+import './styles/annies.css';
 import './lib/insets';
 import './lib/enhance';
 

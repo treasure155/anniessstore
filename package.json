@@ -1,7 +1,7 @@
 {
   "name": "annies-cosmetics",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -16,6 +16,7 @@
     "held-password": "node tools/held-password-admin.mjs"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/courier-prime": "^5.2.0",
     "@fontsource/libre-franklin": "^5.2.0",
     "@tauri-apps/api": "^2.0.0",

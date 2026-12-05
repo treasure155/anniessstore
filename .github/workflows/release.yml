@@ -33,12 +33,11 @@ jobs:
         shell: bash
         env:
           UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          UPDATER_PW: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           if grep -q '"pubkey": "UNSET"' src-tauri/tauri.conf.json; then
             echo "::error::Update public key missing. On the admin Mac run: npm run setup-keys, then commit and push."; exit 1
           fi
-          if [ -z "$UPDATER_KEY" ] || [ -z "$UPDATER_PW" ]; then
+          if [ -z "$UPDATER_KEY" ]; then
             echo "::error::GitHub secrets TAURI_SIGNING_PRIVATE_KEY / TAURI_SIGNING_PRIVATE_KEY_PASSWORD are missing. On the admin Mac run: npm run setup-keys"; exit 1
           fi
 

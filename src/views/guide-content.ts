@@ -19,7 +19,7 @@ export const GUIDE: GuideSection[] = [
       ['Staff', 'Owner, Manager and Cashier accounts, each with its own sign-in and permissions.'],
       ['Your look', 'Your colours, logo, wording, currency and receipt layout.'],
       ['Recovery', 'Forgot password and Create a new owner account, protected by a recovery key. No internet needed.'],
-      ['Selling units and wholesale', 'Sell the same stock by the piece, pack, carton, bag, custard or cup, each with its own price, plus wholesale prices from a set quantity.'],
+      ['Selling units and wholesale', 'Sell the same stock by the piece, bottle, pack, dozen or carton, each with its own price, plus wholesale prices from a set quantity.'],
       ['Protected held receipts', 'Held receipts cannot be reduced without the Edit Held Password and a reason; every change is recorded.'],
       ['Excel', 'Import many items from Excel with a preview, and export items and stock.'],
       ['Returns and refunds', 'Take back part of a sale, put the goods back on the shelf and pay back the right amount.'],
@@ -181,79 +181,65 @@ export const GUIDE: GuideSection[] = [
   },
   {
     id: 'inventory', title: 'Inventory', who: 'Manager or Owner',
-    html: `<p class="guide-lead">The <b>Inventory</b> page holds your items, categories and stock history.</p>
+    html: `<p class="guide-lead">The <b>Inventory</b> page holds your products, categories and stock history.</p>
     ${table(['Kind', 'Use it for', 'Sold?', 'Stock counted?'], [
-      ['For sale', 'Goods, meals, birds, produce', 'Yes', 'Yes'],
-      ['Service', 'Washing a shirt, delivery, dressing a bird', 'Yes', 'No'],
-      ['Internal use', 'Feed, detergent, kitchen ingredients, vaccines', 'No', 'Yes'],
+      ['For sale', 'Perfumes, oils, sprays, gift sets and other products', 'Yes', 'Yes'],
+      ['Service', 'Work you charge for, such as gift wrapping or delivery', 'Yes', 'No'],
+      ['Internal use', 'Testers, gift bags and wrapping you use but do not sell', 'No', 'Yes'],
     ])}
-    <h3>Adding or editing an item</h3>
+    <h3>Adding or editing a product</h3>
     <ol>
-      <li>Click <b>Add item</b> (or the pencil beside an item to edit it).</li>
-      <li>Choose the kind, then enter the name (pick it from the catalogue list or type your own), the brand, variant and size if any, the category and the base stock unit (piece, pack, kg, plate, bird, cup…).</li>
-      <li>If you sell it in bigger units too (carton, bag, custard), add them under <b>Selling units and wholesale prices</b>.</li>
+      <li>Click <b>Add product</b> (or the pencil beside a product to edit it).</li>
+      <li>Choose the kind, then enter the name (pick it from the catalogue list or type your own), the brand, variant and size if any (for example 100ml), the category and the base stock unit.</li>
+      <li>If you sell it in bigger units too (pack, dozen, carton, set), add them under <b>Selling units and wholesale prices</b>.</li>
       <li>Optionally scan its <b>barcode</b> into the Barcode box.</li>
       <li>Enter the selling price and the cost price. The app shows your margin.</li>
-      <li>For a new stocked item, enter the opening stock and a reorder level, in any of its units (for example 20 bags).</li>
+      <li>For a new stocked product, enter the opening stock and a reorder level, in any of its units (for example 5 cartons).</li>
       <li>Click <b>Save</b>, or <b>Save and add another</b>.</li>
     </ol>
-    <p><b>Delete</b> removes an item that was never sold. Items that have been sold are archived instead, so old receipts stay correct.</p>
+    <h3>Units</h3>
+    ${table(['Unit', 'Use'], [
+      ['Pieces (piece)', 'Soap, cream, lotion'], ['Bottles', 'Perfume, oil, lotion'], ['Jars', 'Cream, body butter'], ['Tubes', 'Face cream, body cream'],
+      ['Millilitres (ml)', 'Oil, liquid perfume'], ['Centilitres (cl)', 'Perfume'], ['Grams (g)', 'Soap, powder, cream'], ['Kilograms (kg)', 'Bulk products'],
+      ['Litres (litre)', 'Liquid soap, oils'], ['Packs', 'Soap, beauty products'], ['Cartons', 'Wholesale products'], ['Dozens', 'Small packaged products'],
+      ['Sets', 'Perfume gift sets'], ['Sachets', 'Small cream and lotion packs'], ['Pairs', 'Beauty accessories'],
+    ])}
+    <p><b>Delete</b> removes a product that was never sold. Products that have been sold are archived instead, so old receipts stay correct.</p>
     <h3>Changing stock</h3>
     ${table(['Action', 'When', 'You enter'], [
-      ['Receive', 'A delivery arrives or a batch is ready', 'Quantity, and optionally the cost per unit (updates your average cost)'],
-      ['Remove', 'Damaged, expired, spoilt, used in the kitchen, mortality', 'Quantity, the reason (damaged, expired, used internally, stolen or missing, correction, other) and details'],
+      ['Receive', 'A delivery arrives', 'Quantity, and optionally the cost per unit (updates your average cost)'],
+      ['Remove', 'Broken, expired, opened as a tester, missing', 'Quantity, the reason (damaged, expired, used internally, stolen or missing, correction, other) and details'],
       ['Count', 'After counting the shelf', 'The exact amount counted'],
     ])}
-    <p>Click <b>Stock</b> beside the item. The <b>Stock history</b> tab lists every change with who made it.</p>`,
+    <p>Click <b>Stock</b> beside the product. The <b>Stock history</b> tab lists every change with who made it.</p>`,
   },
   {
-    id: 'packs', title: 'Multiple selling units (cartons, bags, custards)', who: 'Manager or Owner',
-    html: `<p class="guide-lead">One item can be sold in several units. Stock is kept in one base unit, so every sale, in any unit, takes the right amount off the same stock.</p>
+    id: 'packs', title: 'Multiple selling units (packs, dozens, cartons)', who: 'Manager or Owner',
+    html: `<p class="guide-lead">One product can be sold in several units. Stock is kept in one base unit, so every sale, in any unit, takes the right amount off the same stock.</p>
     <ol>
-      <li>In <b>Inventory</b>, add or edit the item. Set the <b>Base stock unit</b> to the smallest unit you sell or count (piece, sachet, cup, kg) and its selling price.</li>
-      <li>Open <b>Selling units and wholesale prices</b>. Tap a <b>Quick add</b> button (carton, half carton, roll, half roll, pack, half pack, dozen, crate) or <b>Add a unit</b> for any other name. Enter <b>how many base units</b> are in it and its selling price. Leave the price empty to use the base price × quantity.</li>
-      <li><b>Half carton, half roll and half pack are worked out for you</b> from the carton, roll or pack size: a carton of 40 sachets makes a half carton of 20. Type your own number in a half unit to change it.</li>
-      <li>Tick <b>Bought in</b> for the unit you normally buy stock in (carton, bag). Stock is shown in that unit, for example <b>499 bags, 227 cups</b>.</li>
+      <li>In <b>Inventory</b>, add or edit the product. Set the <b>Base stock unit</b> to the smallest unit you sell or count (piece, bottle, jar, tube) and its selling price.</li>
+      <li>Open <b>Selling units and wholesale prices</b>. Tap a <b>Quick add</b> button (pack, half pack, carton, half carton, dozen, half dozen, set) or <b>Add a unit</b> for any other name. Enter <b>how many base units</b> are in it and its selling price. Leave the price empty to use the base price × quantity.</li>
+      <li><b>Half pack, half carton and half dozen are worked out for you</b> from the pack, carton or dozen size: a carton of 24 bottles makes a half carton of 12. Type your own number in a half unit to change it.</li>
+      <li>Tick <b>Bought in</b> for the unit you normally buy stock in (carton, dozen). Stock is shown in that unit, for example <b>4 cartons, 10 bottles</b>.</li>
       <li>Optionally give each unit its own barcode (a carton barcode adds one carton when scanned) and a wholesale price from a quantity.</li>
     </ol>
-    ${table(['Example', 'Base unit', 'Units'], [
-      ['Sachet milk (e.g. Peak Hanging)', 'sachet', 'roll = 10 sachets, half roll = 5, carton = 40 sachets, half carton = 20'],
-      ['Detergent sachets', 'sachet', 'roll, pack, carton and half carton as you buy them'],
-      ['Peak Refill 360g', 'pack', 'carton = 24 packs'],
-      ['Indomie', 'piece', 'carton = 40 pieces'],
-      ['Rice', 'cup', 'bag = 228, half bag = 114, quarter bag = 57, custard = 19, half custard = 9.5'],
-    ])}
-    <p>At the till, tapping an item with several units opens a small chooser: set the quantity and tap the unit. On the ticket you can change a line's unit from the list. Prices change with the unit. When a line reaches a unit's wholesale quantity, the wholesale price applies and the line is marked <b>Wholesale</b>.</p>
+    <p>At the till, tapping a product with several units opens a small chooser: set the quantity and tap the unit. On the ticket you can change a line's unit from the list. Prices change with the unit. When a line reaches a unit's wholesale quantity, the wholesale price applies and the line is marked <b>Wholesale</b>.</p>
     <p>Old receipts keep the unit and size they were sold with, even if you change a unit later. Removing a unit hides it for new sales only.</p>`,
-  },
-  {
-    id: 'rice', title: 'Rice inventory', who: 'Manager or Owner',
-    html: `<p class="guide-lead">Rice is counted in cups, so a bag, a custard or a single cup can be sold from the same stock without mistakes.</p>
-    ${table(['Unit', 'Cups', 'Custards'], [
-      ['1 bag', '228', '12'], ['Half bag', '114', '6'], ['Quarter bag', '57', '3'], ['1 custard', '19', '1'], ['Half custard', '9.5', '½'], ['1 cup', '1', '—'],
-    ])}
-    <ol>
-      <li>Tap <b>Add item</b> and type <b>Rice</b>; pick it from the catalogue list. The rice units are filled in for you (or tap <b>Use rice units</b>).</li>
-      <li>Enter the <b>brand</b> (for example Mama Gold, Royal Stallion) and size. Add each brand as its own item: each has its own stock and prices.</li>
-      <li>Set the price per cup and the price of each unit (bag, half bag, quarter bag, custard, half custard).</li>
-      <li>Enter the opening stock in bags, for example 500 bags (= 114,000 cups).</li>
-    </ol>
-    <p>Selling 1 cup from 500 bags leaves <b>499 bags, 227 cups</b>. Selling 1 custard takes 19 cups; half a bag takes 114 cups.</p>`,
   },
   {
     id: 'conversion', title: 'How stock is converted automatically',
     html: `<p class="guide-lead">You never convert by hand. Whatever unit you sell, receive or remove, the app changes it to base units first.</p>
     <ul>
       <li><b>Sales</b>: 2 cartons of 24 take 48 packs off stock. Stock checks also use base units, so you cannot sell 3 cartons when only 2 cartons and 10 packs are left.</li>
-      <li><b>Receiving</b> (Stock → Receive, or Receive goods): choose the unit you received, for example 20 bags; the cost you type is per that unit.</li>
+      <li><b>Receiving</b> (Stock → Receive, or Receive goods): choose the unit you received, for example 5 cartons; the cost you type is per that unit.</li>
       <li><b>Removing</b>: choose the unit and a reason (damaged, expired, used internally, stolen or missing, correction, other).</li>
-      <li><b>Stock history</b> shows the base quantity and what was entered, for example <b>−228 cups · 1 bag · Damaged</b>.</li>
+      <li><b>Stock history</b> shows the base quantity and what was entered, for example <b>−24 bottles · 1 carton · Damaged</b>.</li>
     </ul>
-    <p>Quantities are kept to 6 decimal places, so half custards (9.5 cups) stay exact.</p>`,
+    <p>Quantities are kept to 6 decimal places, so millilitres and part units stay exact.</p>`,
   },
   {
     id: 'catalogue', title: 'Product catalogue', who: 'Manager or Owner',
-    html: `<p class="guide-lead">A ready list of common product names to pick from when adding an item, so names are spelt the same every time.</p>
+    html: `<p class="guide-lead">A list of your own product names to pick from when adding a product, so names are spelt the same every time. It starts empty and grows as you add products.</p>
     <ul>
       <li>When adding an item, start typing in <b>Name</b> and pick from the list. Picking a name does not add any stock; you still set units, prices and stock.</li>
       <li>A name not on the list can be typed in full. Leave <b>Add this name to the product catalogue</b> ticked to keep it for next time.</li>
@@ -264,19 +250,19 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'held', title: 'Holding a sale and protected held receipts',
     html: `<p class="guide-lead">Park a sale to serve someone else, then bring it back later. Once held, nobody can quietly take items off the receipt.</p>
-    <ol><li>On the ticket, click <b>Hold this sale</b> and give it a name, such as "Table 4" or "Mrs Bello".</li>
+    <ol><li>On the ticket, click <b>Hold this sale</b> and give it a name, such as the customer's name.</li>
     <li>To continue it, click <b>Held sales</b> at the top of New sale and choose it. A yellow bar shows that a held receipt is on screen.</li>
     <li><b>Increasing</b> a quantity or adding items needs no password.</li>
     <li><b>Reducing</b> below the held quantity, removing a held item, switching it to a smaller unit, or deleting the held receipt shows <b>Administrator authorization required</b>. Enter the reason and the Edit Held Password. The approval covers that one change only.</li>
     <li>Use <b>Hold again</b> or <b>Clear</b> to put it back in Held sales; changes are saved as you go.</li></ol>
-    <p>The protected amount is counted per item in base units, so changing 2 bags into 456 cups is allowed, but 1 bag and 200 cups is not. Stock is only taken when the held sale is completed. Every authorized reduction or deletion is listed in <b>Settings → Security &amp; recovery → Held receipt changes</b>, with the cashier, time, quantities and reason.</p>
+    <p>The protected amount is counted per item in base units, so changing 1 carton into 24 bottles is allowed, but 20 bottles is not. Stock is only taken when the held sale is completed. Every authorized reduction or deletion is listed in <b>Settings → Security &amp; recovery → Held receipt changes</b>, with the cashier, time, quantities and reason.</p>
     <p>Until the Owner creates the Edit Held Password, sales work normally but <b>Hold this sale</b> is locked.</p>`,
   },
   {
     id: 'heldpassword', title: 'Edit Held Password', who: 'Owner',
     html: `<p class="guide-lead">The password that allows reductions on held receipts. Only the Owner creates it, once.</p>
     <ul>
-      <li>After updating to 3.6, the Owner is asked to create it at sign-in. It must be at least 8 characters and different from the Owner's sign-in password. Give it only to people allowed to approve reductions.</li>
+      <li>The Owner is asked to create it at sign-in. It must be at least 8 characters and different from the Owner's sign-in password. Give it only to people allowed to approve reductions.</li>
       <li>There is no change button. This stops a staff member who learns it from replacing it.</li>
       <li>After 5 wrong attempts it locks for 5 minutes, then longer. Wrong attempts are recorded.</li>
     </ul>
@@ -296,19 +282,12 @@ export const GUIDE: GuideSection[] = [
       <li><b>Choose an Excel file to import</b>. Every row is checked first and you see a preview: new items, items that already exist, and rows with errors and why.</li>
       <li>Choose what to do with items that already exist (skip, update details, add missing units, or both) and whether to record opening stock for new items, then <b>Import</b>.</li>
     </ol>
-    <h4>Supermarket price list</h4>
-    <p>You can also import a <b>supermarket price list</b> (Inventory → Excel → <b>Download supermarket price list</b> gives you one to fill):</p>
-    <ul>
-      <li><b>Rice Price List</b>: one row per brand with the cost of a bag, the prices per cup, half custard, custard, quarter bag, half bag and bag, and the stock in bags. 1 bag = 12 custards = 228 cups.</li>
-      <li><b>Other Products</b>: cost price, prices per piece, roll, half roll, pack, carton, half carton, dozen or another unit; the main stock unit, base unit and how many base units are in it; the stock; and <b>Pieces per Roll / Pack / Carton</b>. Half roll and half carton follow the roll and carton sizes.</li>
-      <li><b>Chicken &amp; Fish (KG)</b>: kg bought, total cost, price per kg and kg sold; the cost per kg and the stock left are worked out.</li>
-    </ul>
-    <p>Rows without a selling price are listed in the preview and left out until you fill them in. A price for a unit whose size is not given (for example a carton price without Pieces per Carton) is shown as a warning and left out.</p>
+    <p>Rows without a selling price are listed in the preview and left out until you fill them in.</p>
     <p>The import is all-or-nothing for the valid rows, so a problem never leaves half an import behind. Rows with errors are left out. Stock already in the app is never overwritten; use Stock or Receive goods for that.</p>`,
   },
   {
     id: 'excelexport', title: 'Exporting items to Excel', who: 'Manager or Owner',
-    html: `<p><b>Inventory → Excel → Export products to Excel</b> saves a workbook in Downloads with three sheets: <b>Products</b> (in the same layout as the import template, so it can be edited and imported again), <b>Stock</b> (stock in base units and as bags and cups, cartons and packs, with values) and <b>Catalogue</b>. <b>Export simple CSV</b> is still available.</p>`,
+    html: `<p><b>Inventory → Excel → Export products to Excel</b> saves a workbook in Downloads with three sheets: <b>Products</b> (in the same layout as the import template, so it can be edited and imported again), <b>Stock</b> (stock in base units and as cartons, packs and bottles, with values) and <b>Catalogue</b>. <b>Export simple CSV</b> is still available.</p>`,
   },
   {
     id: 'shifts', title: 'Shifts and cash-up',
@@ -357,12 +336,12 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'expenses', title: 'Expenses and net profit', who: 'Manager or Owner',
     html: `<p class="guide-lead">Record what the business spends to see your real profit.</p>
-    <ol><li>Open <b>Expenses</b> and click <b>Record expense</b>.</li><li>Enter the date, amount and category (diesel, salaries, rent…), and who it was paid to.</li></ol>
+    <ol><li>Open <b>Expenses</b> and click <b>Record expense</b>.</li><li>Enter the date, amount and category (rent, salaries, electricity…), and who it was paid to.</li></ol>
     <p>Reports show <b>Gross profit</b> (sales minus the cost of goods sold) and <b>Net profit</b> (gross profit minus expenses). Cash expenses paid during a shift are taken off the cash expected in the drawer.</p>`,
   },
   {
     id: 'expiry', title: 'Expiry dates and batches', who: 'Manager or Owner',
-    html: `<p class="guide-lead">For milk, drugs, vaccines, frozen food and anything else that expires.</p>
+    html: `<p class="guide-lead">For perfumes, creams, lotions and anything else that expires.</p>
     <ol>
       <li>Edit the item and tick <b>Track expiry dates</b>.</li>
       <li>When stock arrives (Stock → Receive, or Purchases), enter the batch number and expiry date.</li>

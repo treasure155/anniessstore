@@ -1,5 +1,5 @@
 //! Product catalogue: a list of names to pick from when adding an item, so
-//! nobody types "Peak Refill 360g" again and again. Picking a name does NOT
+//! nobody types the same perfume name again and again. Picking a name does NOT
 //! put it in stock; the business still sets its own units, prices and stock.
 //! The list is stored in the database so names can be corrected and new ones
 //! added. Names are as supplied by the business (handwritten list); unclear
@@ -10,61 +10,13 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 
 /// Bumped when new built-in names are added, so existing installs receive them.
-const SEED_VERSION: &str = "1";
+const SEED_VERSION: &str = "annies-2";
 
 pub const RICE_PRESET: &str = "rice";
 
-/// (category, name). Exact repeats in the supplied list are kept once.
-pub const BUILTIN: &[(&str, &[&str])] = &[
-    ("Toothpaste and oral care", &[
-        "Colgate Charcoal Pack", "Colgate Charcoal Carton", "Close-Up Hanging", "Pepsodent Hanging", "Colgate Hanging", "Oracare Pack", "Oracare Carton",
-        "Xtreme Pack", "Xtreme Carton", "Ora B Pack", "Ora B Carton", "Close-Up Big Pack", "Close-Up Big Carton", "Close-Up Small Carton", "Ora B Small Carton",
-        "Colgate Pack", "Colgate Carton", "Pepsodent 123 Pack", "Pepsodent Cavity Pack", "Pepsodent 123 Carton", "Pepsodent Cavity Carton",
-    ]),
-    ("Spaghetti, noodles and pasta", &[
-        "IRS Spaghetti", "Unity B. Spaghetti", "Mama's Pride Spaghetti", "Golden Penny Spaghetti", "Macaroni", "Super Pack", "Indomie Table", "Standard Pack",
-        "Hungry Man", "Belleful", "Onion Indomie",
-    ]),
-    ("Milk, chocolate drinks and beverages", &[
-        "Peak Hanging", "Loya Hanging", "Dano Hanging", "Three Crowns Hanging", "Miksi Hanging", "Cowbell Milk Hanging", "Kremela Hanging", "Goodtime Hanging",
-        "Milo Hanging", "Milo 3-in-1 Hanging", "Cowbell Chocolate Hanging", "Miksi Chocolate Hanging", "3-in-1 Nescafe", "Top Cafe", "Hot Chocolate",
-        "Peak Filled Tin", "Peak Full Cream", "Three Crowns Tin", "Qualtin 3-in-1", "Qualtin Hanging", "Qualtin Refill 320g", "Milo Refill 400g", "Milo Refill 800g",
-        "Peak Refill 360g", "Peak Refill 800g", "Loya Refill 320g", "Loya Refill 750g", "Cowbell Refill 320g", "Cowbell Refill 750g", "Three Crowns Refill 320g",
-        "Miksi Refill 320g", "Miksi Refill 750g", "Cowbell Chocolate Refill", "Hot Chocolate Refill 360g", "Goodtime Refill 250g", "Kremela Refill 250g",
-        "Nescafe Finger Sticks", "TomTom",
-    ]),
-    ("Cooking oil, food products and condiments", &[
-        "Goya Olive Oil Carton", "Goya Olive Oil Bottle", "Power Oil Small", "Power Oil Big", "Bama Hanging", "Golden Penny Sugar Carton", "Dogen Sugar Carton",
-        "Garri Mix", "Gino Pepper & Onion", "De Rica", "Tasty Tom", "Festin", "Party Jollof", "Topisto", "Star Maggi", "Knorr Maggi", "Super Gold Sardine",
-        "Titus Sardine", "Beta Malt & Grand Malt", "Mini-Mi Clim Clim",
-    ]),
-    ("Rice and grains", &["Rice", "Oat Hanging", "Oat Refill", "Nesco Cornflakes Hanging", "Cornflakes Refill 550g"]),
-    ("Cereals and breakfast", &[
-        "Checkers Hanging", "Checkers 3-in-1 Hanging", "Checkers 1kg Refill", "Checkers 3-in-1 Refill", "Checkers 3-in-1 2kg Rubber", "Checkers Vanilla 2kg Rubber",
-        "Golden Morn 45g", "Golden Morn 30g", "Golden Morn 300g", "Golden Morn 600g", "Golden Morn 900g",
-    ]),
-    ("Tissue and sanitary products", &[
-        "Tissue Big", "Tissue Small", "Kiss Kids Cap Bag", "Kiss Kids Jumbo Bag", "Kiss Kids Carry Packs", "Softcare Jumbo Bag", "Softcare Carry Packs",
-        "Softcare Pad Hanging", "Softcare Box Pad",
-    ]),
-    ("Detergents and cleaning", &[
-        "Morning Fresh Big", "Morning Fresh Medium", "Morning Fresh Small", "Hypo Sachet", "Hypo 1 Litre", "Hypo 500ml", "Magic 80g", "Magic 175g",
-        "Super Kill Coil", "BNC Coil", "Matches",
-    ]),
-    ("Drinks and liquid products", &[
-        "Apri-Sun", "Geofe 1 Litre", "Exotic 500ml", "Exotic 315ml", "Exotic 125ml", "Happy Hour", "Hollandia Sachet", "Hollandia 1 Litre", "Hollandia 500ml",
-        "Hollandia 315ml", "Hollandia 180ml", "Hollandia Cup 120ml", "Hollandia Cup Hanging", "Center Fruit & Fresh", "Nivea Lemon & Blue",
-    ]),
-    ("Insecticides and household", &["Candle Big", "Candle Small"]),
-    ("Soaps and personal care", &[
-        "Kame Soap", "Baby & Me Soap", "Tura Soap", "Fresh Glow Soap", "Ivory Soap", "Eva Soap", "Bird Soap", "Sanitol Soap", "Premier Cool Soap", "Dudu Osun Soap",
-        "Fizz Soap", "Supreme Soap", "Niva 80g", "Niva 170g", "Niva 800g", "Goodmama 80g", "Goodmama 170g", "Goodmama 45g", "Goodmama 800g", "Klin 20g", "Klin 80g",
-        "Klin 170g", "Klin 800g", "Niva Lemon Soap", "Niva White Soap", "Mama Love Soap", "Mama Joy Soap Small", "Mama Joy Soap Big", "Family Care Soap",
-        "April Premium Soap", "Nice One Soap",
-    ]),
-    ("Other household items", &["Eagle 400g Rubber"]),
-];
-
+/// (category, name). Annies Cosmetics starts with no built-in names: the
+/// catalogue fills up with the product names the shop adds itself.
+pub const BUILTIN: &[(&str, &[&str])] = &[];
 #[cfg(test)]
 pub fn builtin_count() -> usize { BUILTIN.iter().map(|(_, n)| n.len()).sum() }
 
@@ -72,6 +24,8 @@ pub fn builtin_count() -> usize { BUILTIN.iter().map(|(_, n)| n.len()).sum() }
 /// switched off stay as the business left them.
 pub fn seed(conn: &Connection) -> Result<(), String> {
     if db::setting(conn, "catalogue_seed_version")? == SEED_VERSION { return Ok(()); }
+    // Version 1.0.0 shipped with the eStock grocery names built in; remove them.
+    conn.execute("DELETE FROM catalogue_items WHERE builtin=1", []).map_err(|e| e.to_string())?;
     for (cat, names) in BUILTIN {
         for name in names.iter() {
             let preset = if *name == "Rice" { RICE_PRESET } else { "" };
@@ -124,26 +78,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn catalogue_is_seeded_once_and_editable() {
+    fn catalogue_starts_empty_and_is_editable() {
         let conn = db::test_conn();
-        let all = list(&conn, true).unwrap();
-        assert_eq!(all.len(), builtin_count());
-        assert!(builtin_count() >= 170, "{}", builtin_count());
-        // Different sizes stay separate entries; exact repeats are not doubled.
-        assert_eq!(all.iter().filter(|c| c.name.starts_with("Golden Morn")).count(), 5);
-        assert_eq!(all.iter().filter(|c| c.name == "Super Kill Coil").count(), 1);
-        assert_eq!(all.iter().find(|c| c.name == "Rice").unwrap().preset, RICE_PRESET);
-        // Rename an unclear spelling; seeding again does not undo it.
-        let dogen = all.iter().find(|c| c.name == "Dogen Sugar Carton").unwrap().id;
-        save(&conn, Some(dogen), "Dangote Sugar Carton", "Cooking oil, food products and condiments", true).unwrap();
-        db::set_setting(&conn, "catalogue_seed_version", "0").unwrap();
+        assert_eq!(builtin_count(), 0);
+        assert!(list(&conn, true).unwrap().is_empty());
+        let id = save(&conn, None, "Test Oud 100ml", "Oud Perfumes", true).unwrap();
+        assert!(save(&conn, None, "test oud 100ml", "Oud Perfumes", true).is_ok()); // same name re-activates
+        assert!(save(&conn, Some(id), "Test Musk 12ml", "Musk Oil", true).is_ok());
+        assert_eq!(list(&conn, true).unwrap().len(), 1);
+        // Grocery names left by 1.0.0 are cleared; the shop's own names stay.
+        conn.execute("INSERT INTO catalogue_items(name,category,builtin,builtin_key) VALUES('Old Grocery Name','Rice and grains',1,'Old Grocery Name')", []).unwrap();
+        db::set_setting(&conn, "catalogue_seed_version", "1").unwrap();
         seed(&conn).unwrap();
-        let after = list(&conn, true).unwrap();
-        assert!(after.iter().any(|c| c.name == "Dangote Sugar Carton"));
-        assert!(!after.iter().any(|c| c.name == "Dogen Sugar Carton"));
-        assert_eq!(after.len(), builtin_count());
-        // New names can be added.
-        assert!(save(&conn, None, "Ofada Rice", "Rice and grains", true).is_ok());
-        assert!(save(&conn, Some(dogen), "Rice", "x", true).is_err());
+        let names: Vec<String> = list(&conn, true).unwrap().into_iter().map(|c| c.name).collect();
+        assert_eq!(names, vec!["Test Musk 12ml".to_string()]);
     }
 }

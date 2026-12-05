@@ -22,8 +22,9 @@ export const store = {
   flag(key: string): boolean { return this.settings[key] === '1'; },
   units(): string[] {
     const t = this.templates.find((x) => x.key === this.settings.business_type);
-    const base = t?.units ?? ['piece', 'pack', 'carton', 'kg', 'litre', 'bag', 'crate', 'set', 'service'];
+    const base = t?.units ?? ['piece', 'bottle', 'jar', 'tube', 'ml', 'cl', 'g', 'kg', 'litre', 'pack', 'carton', 'dozen', 'set', 'sachet', 'pair'];
     const used = this.products.map((p) => p.unit);
-    return [...new Set([...base, ...used])].sort();
+    // Shop units first in their usual order, then any others already in use.
+    return [...new Set([...base, ...used.sort()])];
   },
 };

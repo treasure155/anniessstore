@@ -104,7 +104,7 @@ function authorizeReduction(pid: number, min: number, have: number): Promise<Arr
     const m = modal({ title: 'Administrator authorization required', size: 'sm', onClose: () => { if (!done) resolve(null); }, body: `<form class="stack" autocomplete="off">
       <div class="callout callout-warn">${icon('lock', 18)}<div><b>This receipt has been held.</b><span>You cannot reduce the original quantity without administrator approval. Enter the Edit Held Password to authorize this reduction.</span></div></div>
       <div class="figures figures-2"><div><span>${esc(name)} when held</span><b>${esc(label(min))}</b></div><div><span>Change to</span><b class="bad-text">${esc(have > 0 ? label(have) : 'removed')}</b></div></div>
-      <label class="field"><span>Reason for the reduction</span><input name="reason" required minlength="3" maxlength="200" placeholder="e.g. customer returned 1 bag before paying" autofocus></label>
+      <label class="field"><span>Reason for the reduction</span><input name="reason" required minlength="3" maxlength="200" placeholder="e.g. customer returned 1 bottle before paying" autofocus></label>
       <label class="field"><span>Edit Held Password</span><input name="password" type="password" required autocomplete="off"></label>
       <p class="form-error" role="alert" data-err></p>
       <div class="form-actions"><button type="button" class="btn btn-ghost" data-close>Keep the quantity</button><button class="btn btn-primary">${icon('check', 16)} Authorize</button></div></form>` });
@@ -492,7 +492,7 @@ function holdSale(done: () => void) {
   const m = modal({ title: 'Hold this sale', size: 'sm', body: `<form class="stack">
     <p class="muted">Park the sale to serve someone else, then bring it back from <b>Held sales</b>. Stock is not taken until the sale is completed.</p>
     <p class="muted small">${icon('lock', 13)} Once held, quantities can be increased but not reduced below what is on it now without the Edit Held Password.</p>
-    <label class="field"><span>Name it</span><input name="label" required maxlength="60" autofocus placeholder="e.g. Table 4, Mrs Bello, Car 2" value="${esc(customer?.name ?? '')}"></label>
+    <label class="field"><span>Name it</span><input name="label" required maxlength="60" autofocus placeholder="e.g. the customer's name" value="${esc(customer?.name ?? '')}"></label>
     <label class="field"><span>Note <em class="muted">(optional)</em></span><input name="note" maxlength="200" placeholder="e.g. paying after delivery"></label>
     <p class="form-error" role="alert" data-err></p>
     <div class="form-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">${icon('pause', 16)} Hold</button></div></form>` });

@@ -123,7 +123,12 @@ const roleName: Record<Role, string> = { owner: 'Owner', manager: 'Manager', cas
 export function mountShell(root: HTMLElement, onSignOut: () => void) {
   const s = auth.session!;
   const initials = esc((s.full_name || s.username).trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase());
-  root.innerHTML = `<div class="app2">
+  root.innerHTML = `<div class="app2 has-sidenav">
+    <aside class="sidenav" aria-label="Pages">
+      <button type="button" class="sidenav-brand" data-go-home aria-label="Home"></button>
+      <nav class="sidenav-links" data-sidenav></nav>
+      <button type="button" class="sidenav-user" data-account><span class="sidenav-avatar">${initials}</span><span><b>${esc(s.full_name || s.username)}</b><small>${roleName[s.role]}</small></span></button>
+    </aside>
     <header class="appbar">
       <button type="button" class="appbar-back icon-btn" data-back aria-label="Back">${icon('back', 22)}</button>
       <button type="button" class="appbar-brand" data-go-home aria-label="Home"></button>
@@ -152,6 +157,20 @@ export function mountShell(root: HTMLElement, onSignOut: () => void) {
   const app = $('.app2', root)!;
 
   let current = '';
+  let currentParams: Record<string, unknown> = {};
+  // Desktop side menu: the same pages as the Home tiles, grouped, for this person's role.
+  const sideTiles: Tile[] = [];
+  const buildSide = () => {
+    const parts: string[] = [`<button type="button" class="side-link" data-side-home>${icon('home', 18)}<span>Home</span></button>`];
+    for (const g of GROUPS) {
+      const tiles = g.tiles.filter((t) => auth.can(t.min) && (!t.when || t.when()) && t.view !== 'calculator');
+      if (!tiles.length) continue;
+      parts.push(`<p class="side-group">${esc(g.label)}</p>`);
+      for (const t of tiles) { sideTiles.push(t); parts.push(`<button type="button" class="side-link" data-side="${sideTiles.length - 1}">${icon(t.icon, 18)}<span>${esc(t.label)}</span></button>`); }
+    }
+    $('[data-sidenav]', root)!.innerHTML = parts.join('');
+  };
+  buildSide();
   let main = $<HTMLElement>('#view', root)!;
   // Pages visited, so Back (and the phone's back button) return to the previous page.
   const trail: Array<{ id: string; params: Record<string, unknown> }> = [];
@@ -159,7 +178,16 @@ export function mountShell(root: HTMLElement, onSignOut: () => void) {
   const refreshChrome = () => {
     const name = store.settings.business_name || 'My Business';
     const logo = store.settings.business_logo;
-    $('[data-go-home]', root)!.innerHTML = `<img src="${esc(logo || '/logo-mark.png')}" alt=""><span><b>${esc(name)}</b><small>Stock &amp; sales</small></span>`;
+    root.querySelectorAll<HTMLElement>('[data-go-home]').forEach((el) => { el.innerHTML = `<img src="${esc(logo || '/logo-mark.png')}" alt=""><span><b>${esc(name)}</b><small>Stock &amp; sales</small></span>`; });
+    const sameParams = (t: Tile) => !t.params || Object.entries(t.params).every(([k, v]) => currentParams[k] === v || (k === 'tab' && v === 'items' && currentParams[k] === undefined));
+    let lit = false;
+    root.querySelectorAll<HTMLElement>('[data-side]').forEach((b) => {
+      const t = sideTiles[Number(b.dataset.side)];
+      const on = !lit && t.view === current && sameParams(t);
+      if (on) lit = true;
+      b.classList.toggle('is-on', on);
+    });
+    $('[data-side-home]', root)?.classList.toggle('is-on', current === 'home');
     app.classList.toggle('is-home', current === 'home');
     root.querySelectorAll<HTMLElement>('[data-quick]').forEach((b) => b.classList.toggle('is-on', b.dataset.quick === current));
   };
@@ -175,6 +203,7 @@ export function mountShell(root: HTMLElement, onSignOut: () => void) {
   const render = async (id: string, params: Record<string, unknown>) => {
     const def = VIEWS.find((v) => v.id === id && auth.can(v.min) && (!v.when || v.when())) ?? VIEWS[0];
     current = def.id;
+    currentParams = params;
     $<HTMLElement>('[data-actions]', root)!.onclick = null;
     header(def.label);
     refreshChrome();
@@ -249,7 +278,9 @@ export function mountShell(root: HTMLElement, onSignOut: () => void) {
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest('[data-back]')) { back(); return; }
-    if (t.closest('[data-go-home]')) { go('home'); return; }
+    if (t.closest('[data-go-home]') || t.closest('[data-side-home]')) { go('home'); return; }
+    const sl = t.closest<HTMLElement>('[data-side]');
+    if (sl) { const tile = sideTiles[Number(sl.dataset.side)]; go(tile.view, tile.params ?? {}); return; }
     if (t.closest('[data-account]')) { accountSheet(); return; }
     if (t.closest('[data-calc-open]')) { toggleCalculator(); return; }
     const q = t.closest<HTMLElement>('[data-quick]');
