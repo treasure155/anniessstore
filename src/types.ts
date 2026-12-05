@@ -49,7 +49,7 @@ export interface Movement {
   unit_label: string; unit_qty: number; reason: string; reference: string;
 }
 
-export interface ReceiptLine { id: number; returned_qty: number; sold_as: string; product_name: string; product_kind: Kind; unit: string; quantity: number; unit_price_kobo: number; line_total_kobo: number }
+export interface ReceiptLine { id: number; product_id: number | null; returned_qty: number; sold_as: string; product_name: string; product_kind: Kind; unit: string; quantity: number; unit_price_kobo: number; line_total_kobo: number }
 export interface ReceiptPayment { method: string; amount_kobo: number; reference: string; received_by: string; created_at: string }
 export type PaymentStatus = 'paid' | 'partial' | 'unpaid' | 'void';
 export type Fulfilment = 'none' | 'pending' | 'ready' | 'collected';
@@ -150,3 +150,17 @@ export interface Flock {
 export interface FlockEntry { id: number; kind: 'log' | 'cost' | 'sale'; date: string; description: string; quantity: number; amount_kobo: number; mortality: number; culls: number; feed_kg: number; avg_weight_kg: number; user_name: string }
 
 export interface BackupStatus { auto: boolean; dir: string; default_dir: string; keep: number; last_auto: string; last_error: string; files: Array<{ name: string; size: number; modified: string }> }
+
+/** Sales history of one product, stock lot by stock lot (see item_sales.rs). */
+export interface ItemTotals { receipts: number; qty_sold: number; sales_kobo: number; cost_kobo: number; profit_kobo: number }
+export interface StockAddition { at: string; movement_type: string; qty: number; unit_label: string; unit_qty: number; unit_cost_kobo: number; user_name: string; note: string }
+export interface StockRun {
+  start_movement_id: number; end_movement_id: number | null; started_at: string; ended_at: string | null; finished: boolean;
+  carried_in: number; added_qty: number; additions: StockAddition[]; other_out: number; left_qty: number; totals: ItemTotals;
+}
+export interface ProductRuns { product: { id: number; name: string; unit: string; kind: Kind; stock_qty: number; track_stock: boolean }; runs: StockRun[] }
+export interface ItemSaleLine {
+  receipt_id: number; receipt_no: string; created_at: string; cashier_name: string; customer_name: string; sold_as: string;
+  quantity: number; returned_qty: number; base_qty: number; unit_price_kobo: number; sales_kobo: number; cost_kobo: number; profit_kobo: number;
+}
+export interface ProductSales { lines: ItemSaleLine[]; totals: ItemTotals }

@@ -49,6 +49,8 @@ pub struct CreateReceiptInput {
 #[derive(Serialize, Clone)]
 pub struct ReceiptLine {
     pub id: i64,
+    /// The product this line sold (None for a product deleted since), used to open its sales history.
+    pub product_id: Option<i64>,
     pub product_name: String,
     pub product_kind: String,
     pub unit: String,
@@ -353,9 +355,9 @@ pub fn load_receipt(conn: &Connection, receipt_id: i64) -> Result<ReceiptDetail,
         .optional()
         .map_err(|e| e.to_string())?
         .ok_or("Receipt not found")?;
-    let mut stmt = conn.prepare("SELECT id,product_name,product_kind,unit,quantity,unit_price_kobo,line_total_kobo,returned_qty,sold_as FROM receipt_items WHERE receipt_id=?1 ORDER BY id").map_err(|e| e.to_string())?;
+    let mut stmt = conn.prepare("SELECT id,product_name,product_kind,unit,quantity,unit_price_kobo,line_total_kobo,returned_qty,sold_as,product_id FROM receipt_items WHERE receipt_id=?1 ORDER BY id").map_err(|e| e.to_string())?;
     r.items = stmt
-        .query_map([receipt_id], |x| Ok(ReceiptLine { id: x.get(0)?, product_name: x.get(1)?, product_kind: x.get(2)?, unit: x.get(3)?, quantity: x.get(4)?, unit_price_kobo: x.get(5)?, line_total_kobo: x.get(6)?, returned_qty: x.get(7)?, sold_as: x.get(8)? }))
+        .query_map([receipt_id], |x| Ok(ReceiptLine { id: x.get(0)?, product_name: x.get(1)?, product_kind: x.get(2)?, unit: x.get(3)?, quantity: x.get(4)?, unit_price_kobo: x.get(5)?, line_total_kobo: x.get(6)?, returned_qty: x.get(7)?, sold_as: x.get(8)?, product_id: x.get(9)? }))
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;
