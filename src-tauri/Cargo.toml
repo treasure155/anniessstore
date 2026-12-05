@@ -1,6 +1,6 @@
 [package]
 name = "annies-cosmetics"
-version = "1.0.1"
+version = "1.0.2"
 description = "Annies Cosmetics - offline inventory, sales and receipts"
 authors = ["TechAlpha Global Concept"]
 edition = "2021"
