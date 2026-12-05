@@ -31,7 +31,7 @@ export function pluralName(name: string): string {
   const last = words.pop() ?? '';
   const lower = last.toLowerCase();
   let p: string;
-  if (!last || lower.endsWith('s') || /\d/.test(last)) p = last;
+  if (!last || lower.endsWith('s') || /\d/.test(last) || ['ml', 'cl', 'g', 'kg', 'l'].includes(lower)) p = last;
   else if (IRREGULAR[lower]) p = IRREGULAR[lower];
   else if (/(x|z|ch|sh)$/.test(lower)) p = `${last}es`;
   else if (/[^aeiou]y$/.test(lower)) p = `${last.slice(0, -1)}ies`;

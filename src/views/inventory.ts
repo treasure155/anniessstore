@@ -14,6 +14,14 @@ import type { ViewCtx } from './shell';
 const KIND_LABEL: Record<Kind, string> = { product: 'For sale', service: 'Service', material: 'Internal use' };
 const MOVE_LABEL: Record<string, string> = { opening: 'Opening stock', stock_in: 'Received', stock_out: 'Removed', adjustment: 'Count correction', sale: 'Sold', void_reversal: 'Returned (void)', return: 'Returned by customer', purchase: 'Purchase', recipe: 'Used in recipe', flock_issue: 'Issued to flock' };
 
+/** What each unit is used for, as supplied by Annies Cosmetics. Shown in the unit picker. */
+const UNIT_USE: Record<string, string> = {
+  piece: 'Soap, cream, lotion', bottle: 'Perfume, oil, lotion', jar: 'Cream, body butter', tube: 'Face cream, body cream',
+  ml: 'Oil, liquid perfume', cl: 'Perfume', g: 'Soap, powder, cream', kg: 'Bulk products', litre: 'Liquid soap, oils',
+  pack: 'Soap, beauty products', carton: 'Wholesale products', dozen: 'Small packaged products', set: 'Perfume gift sets',
+  sachet: 'Small cream and lotion packs', pair: 'Beauty accessories',
+};
+
 type Tab = 'items' | 'expiry' | 'categories' | 'catalogue' | 'history';
 let tab: Tab = 'items';
 const f = { search: '', category: '', kind: '', low: false, archived: false };
@@ -139,7 +147,7 @@ function nextSku(): string {
 /** Add/edit form. `prefill.barcode` is used when an unknown barcode is scanned at the till. */
 export async function itemForm(p: Product | null, done: (id?: number) => void | Promise<void>, prefill: { barcode?: string } = {}) {
   const isNew = !p;
-  const item: Product = p ?? { id: 0, sku: nextSku(), barcode: prefill.barcode ?? '', name: '', brand: '', variant: '', size: '', category_id: null, category_name: '', kind: 'product' as Kind, unit: 'piece', selling_price_kobo: 0, cost_price_kobo: 0, track_stock: true, stock_qty: 0, reorder_level: 0, description: '', active: true,
+  const item: Product = p ?? { id: 0, sku: nextSku(), barcode: prefill.barcode ?? '', name: '', brand: '', variant: '', size: '', category_id: null, category_name: '', kind: 'product' as Kind, unit: 'bottle', selling_price_kobo: 0, cost_price_kobo: 0, track_stock: true, stock_qty: 0, reorder_level: 0, description: '', active: true,
     pack_unit: '', pack_size: 0, pack_price_kobo: 0, wholesale_price_kobo: 0, wholesale_min_qty: 0, track_expiry: false, has_recipe: false, recipe_cost_kobo: 0, units: [], stock_label: '' };
   const catalogue = await call<CatalogueItem[]>('list_catalogue').catch(() => [] as CatalogueItem[]);
   const cur = esc(store.settings.currency_symbol || '₦');
@@ -155,21 +163,21 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
   const m = modal({ title: isNew ? `Add ${store.label('item').toLowerCase()}` : `Edit ${item.name}`, size: 'lg', body: `<form class="stack" novalidate autocomplete="off">
     <div class="field"><span>What is it?</span>
       <div class="seg seg-wide" role="radiogroup" aria-label="Type">
-        ${(Object.keys(KIND_LABEL) as Kind[]).map((k) => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? 'checked' : ''}><span><b>${KIND_LABEL[k]}</b><small>${{ product: 'Goods, meals, birds or produce you sell', service: 'Work you charge for, no stock', material: 'Stock you use but do not sell' }[k]}</small></span></label>`).join('')}
+        ${(Object.keys(KIND_LABEL) as Kind[]).map((k) => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? 'checked' : ''}><span><b>${KIND_LABEL[k]}</b><small>${{ product: 'Perfumes and products you sell', service: 'Work you charge for, no stock', material: 'Stock you use but do not sell (testers, bags, wrapping)' }[k]}</small></span></label>`).join('')}
       </div>
     </div>
     <div class="grid-3">
-      <label class="field span-2"><span>Name</span><input name="name" required maxlength="120" value="${esc(item.name)}" autofocus list="catalogue-list" placeholder="${isNew ? 'Type to pick from the product catalogue, or enter your own' : ''}"><datalist id="catalogue-list">${catalogue.map((c) => `<option value="${esc(c.name)}">${esc(c.category)}</option>`).join('')}</datalist><small data-cathint></small></label>
+      <label class="field span-2"><span>Name</span><input name="name" required maxlength="120" value="${esc(item.name)}" autofocus list="catalogue-list" placeholder="${isNew ? 'Type the product name, e.g. as written on the bottle' : ''}"><datalist id="catalogue-list">${catalogue.map((c) => `<option value="${esc(c.name)}">${esc(c.category)}</option>`).join('')}</datalist><small data-cathint></small></label>
       <label class="field"><span>Code (SKU)</span><input name="sku" required maxlength="40" value="${esc(item.sku)}" spellcheck="false"></label>
     </div>
     <div class="grid-3">
-      <label class="field"><span>Brand <em class="muted">(optional)</em></span><input name="brand" maxlength="60" value="${esc(item.brand)}" placeholder="e.g. Mama Gold"></label>
-      <label class="field"><span>Variant <em class="muted">(optional)</em></span><input name="variant" maxlength="60" value="${esc(item.variant)}" placeholder="e.g. Chocolate, Long grain"></label>
-      <label class="field"><span>Size <em class="muted">(optional)</em></span><input name="size" maxlength="40" value="${esc(item.size)}" placeholder="e.g. 50kg, 400g"></label>
+      <label class="field"><span>Brand <em class="muted">(optional)</em></span><input name="brand" maxlength="60" value="${esc(item.brand)}" placeholder="e.g. the maker's brand name"></label>
+      <label class="field"><span>Variant <em class="muted">(optional)</em></span><input name="variant" maxlength="60" value="${esc(item.variant)}" placeholder="e.g. Intense, Rose, Vanilla"></label>
+      <label class="field"><span>Size <em class="muted">(optional)</em></span><input name="size" maxlength="40" value="${esc(item.size)}" placeholder="e.g. 100ml, 50ml, 12ml"></label>
     </div>
     <div class="grid-3">
       <label class="field"><span>Category</span><select name="category_id"><option value="">No category</option>${store.categories.map((c) => `<option value="${c.id}" ${item.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-      <label class="field"><span>Base stock unit</span><input name="unit" required maxlength="24" list="unit-list" value="${esc(item.unit)}"><datalist id="unit-list">${store.units().map((u) => `<option value="${esc(u)}">`).join('')}</datalist><small>The smallest unit you sell or count (piece, cup, kg). Stock is kept in this unit.</small></label>
+      <label class="field"><span>Base stock unit</span><input name="unit" required maxlength="24" list="unit-list" value="${esc(item.unit)}"><datalist id="unit-list">${store.units().map((u) => `<option value="${esc(u)}">${esc(UNIT_USE[u] ?? '')}</option>`).join('')}</datalist><small>The smallest unit you sell or count (piece, bottle, jar, ml). Stock is kept in this unit.</small></label>
       <label class="field"><span>Barcode <em class="muted">(optional)</em></span><input name="barcode" maxlength="64" value="${esc(item.barcode)}" placeholder="Scan into this box" spellcheck="false"></label>
     </div>
     <div class="grid-3">
@@ -178,14 +186,14 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
       <div class="field" data-margin><span>Margin</span><output class="margin-out"></output></div>
     </div>
     <details class="subtle-details" data-packbox ${item.units.length || item.wholesale_price_kobo ? 'open' : ''}>
-      <summary>Selling units and wholesale prices <em class="muted">(cartons, bags, custards…)</em></summary>
+      <summary>Selling units and wholesale prices <em class="muted">(packs, cartons, dozens, sets…)</em></summary>
       <p class="muted small">Add each bigger unit and how many <b data-baseword>${esc(item.unit)}</b> are in it. Stock is reduced automatically whichever unit is sold. Leave a price empty to use the base price × quantity. Tick the unit you buy stock in.</p>
       <div class="table-scroll"><table class="table table-compact units-table">
         <thead><tr><th>Unit</th><th>How many <span data-baseword>${esc(item.unit)}</span></th><th>Selling price</th><th>Wholesale price</th><th>Wholesale from</th><th>Barcode</th><th>Bought in</th><th><span class="sr-only">Remove</span></th></tr></thead>
         <tbody data-units>${item.units.map((u) => unitRow(u)).join('')}</tbody></table></div>
-      <div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-uadd>${icon('plus', 15)} Add a unit</button><button type="button" class="btn btn-ghost btn-sm" data-rice ${isNew ? '' : 'hidden'}>Use rice units (bag, custard, cup)</button><span class="muted small" data-uconv></span></div>
-      <div class="unit-chips" role="group" aria-label="Quick add a unit"><span class="muted small">Quick add:</span>${['carton', 'half carton', 'roll', 'half roll', 'pack', 'half pack', 'dozen', 'crate'].map((n) => `<button type="button" class="chip" data-uquick="${n}">+ ${n}</button>`).join('')}</div>
-      <p class="muted small">Half carton, half roll and half pack are worked out from the carton, roll or pack size (40 pieces in a carton → half carton = 20). Type your own number to change it.</p>
+      <div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-uadd>${icon('plus', 15)} Add a unit</button><span class="muted small" data-uconv></span></div>
+      <div class="unit-chips" role="group" aria-label="Quick add a unit"><span class="muted small">Quick add:</span>${['pack', 'half pack', 'carton', 'half carton', 'dozen', 'half dozen', 'set'].map((n) => `<button type="button" class="chip" data-uquick="${n}">+ ${n}</button>`).join('')}</div>
+      <p class="muted small">Half pack, half carton and half dozen are worked out from the pack, carton or dozen size (24 bottles in a carton → half carton = 12). Type your own number to change it.</p>
       <div class="grid-3">
         <label class="field"><span>Wholesale price per <span data-baseword>${esc(item.unit)}</span></span><span class="input-affix"><span class="affix">${cur}</span><input name="wholesale_price" inputmode="decimal" value="${nairaInput(item.wholesale_price_kobo)}"></span></label>
         <label class="field"><span>From quantity</span><input name="wholesale_min" inputmode="decimal" value="${item.wholesale_min_qty ? qty(item.wholesale_min_qty) : ''}" placeholder="e.g. 12"></label>
@@ -220,7 +228,7 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
     const g = (k: string) => ($<HTMLInputElement>(`[data-u="${k}"]`, r)!);
     return { id: r.dataset.uid ? Number(r.dataset.uid) : null, name: g('name').value.trim(), factor: num(g('factor').value), price_kobo: toKobo(g('price').value), wholesale_price_kobo: toKobo(g('wprice').value), wholesale_min_qty: num(g('wmin').value) || 0, barcode: g('barcode').value.trim(), is_purchase: g('purchase').checked };
   }).filter((u) => u.name);
-  /** "half carton" follows the carton, "quarter bag" the bag, until its own number is typed. */
+  /** "half carton" follows the carton, "half dozen" the dozen, until its own number is typed. */
   const parentOf = (name: string): [string, number] | null => {
     const m = name.trim().toLowerCase().match(/^(half|quarter)\s+(.+)$/);
     return m ? [m[2].trim(), m[1] === 'half' ? 2 : 4] : null;
@@ -251,7 +259,7 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
     $$<HTMLSelectElement>('[data-unitsel]', form).forEach((sel) => {
       const keep = sel.value;
       sel.innerHTML = `<option value="b">${esc(base)}</option>${us.map((u, i) => `<option value="${i}">${esc(u.name)}</option>`).join('')}`;
-      // Opening stock follows the "Bought in" unit (cartons, bags) until it is chosen by hand.
+      // Opening stock follows the "Bought in" unit (cartons, packs) until it is chosen by hand.
       const buy = us.findIndex((u) => u.is_purchase);
       if (sel.name === 'stock_unit' && sel.dataset.touched !== '1' && buy >= 0) sel.value = String(buy);
       else sel.value = [...sel.options].some((o) => o.value === keep) ? keep : 'b';
@@ -286,7 +294,7 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
     if (op) { const f2 = factorOf('stock_unit'); const n = num(el('stock_qty').value) || 0; op.textContent = n && f2.factor !== 1 ? `= ${plural(q6(n * f2.factor), base)}` : ''; }
     const name = el('name').value.trim().toLowerCase();
     const hit = catalogue.find((c) => c.name.toLowerCase() === name);
-    $('[data-cathint]', form)!.textContent = hit ? `From the catalogue: ${hit.category}${hit.preset === 'rice' ? ' · rice units available below' : ''}` : '';
+    $('[data-cathint]', form)!.textContent = hit ? `From the catalogue: ${hit.category}` : '';
     const ac = $('[data-addcat]', form); if (ac) ac.hidden = !name || !!hit;
   };
   fillUnitSelects();
@@ -307,21 +315,7 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
     // Picking from the catalogue fills the category when a matching one exists.
     const cat = store.categories.find((c) => c.name.toLowerCase() === hit.category.toLowerCase());
     if (cat && !el<HTMLSelectElement>('category_id').value) el<HTMLSelectElement>('category_id').value = String(cat.id);
-    if (hit.preset === 'rice' && !readUnits().length) applyRice();
   });
-  const applyRice = async () => {
-    const [base, units] = await call<[string, ProductUnit[]]>('unit_preset', { name: 'rice' });
-    el('unit').value = base;
-    tbody.innerHTML = units.map((u) => unitRow(u)).join('');
-    ($('[data-packbox]', form) as HTMLDetailsElement).open = true;
-    fillUnitSelects();
-    // Rice is counted in bags when it arrives.
-    const bag = readUnits().filter((u) => u.factor > 0).findIndex((u) => u.is_purchase);
-    const sel = el<HTMLSelectElement>('stock_unit'); if (sel && bag >= 0) sel.value = String(bag);
-    sync();
-    toast('Rice units added: 1 bag = 12 custards = 228 cups. Set the prices.');
-  };
-  $('[data-rice]', form)?.addEventListener('click', () => { applyRice().catch((x) => toast(errText(x), 'error')); });
   form.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-uquick]');
     if (!b) return;
@@ -494,12 +488,11 @@ function excelDialog(done: () => void) {
   const m = modal({ title: 'Excel import and export', size: 'md', body: `<div class="stack">
     <div class="excel-actions">
       <button type="button" class="btn btn-ghost" data-x="template">${icon('download', 16)} Download import template</button>
-      <button type="button" class="btn btn-ghost" data-x="pricelist">${icon('download', 16)} Download supermarket price list</button>
       <button type="button" class="btn btn-ghost" data-x="export">${icon('download', 16)} Export products to Excel</button>
       <button type="button" class="btn btn-ghost" data-x="csv">${icon('download', 16)} Export simple CSV</button>
     </div>
     <label class="btn btn-primary file-btn">${icon('upload', 16)} Choose an Excel file to import<input type="file" accept=".xlsx,.xls,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-file hidden></label>
-    <p class="muted small">Two layouts can be imported: the <b>import template</b> (one row per selling unit; rows with the same product key belong to one item), or the <b>supermarket price list</b> (rice brands with prices per cup, custard and bag; other products with prices per piece, roll, pack, carton and half carton, and how many pieces are in each; chicken and fish by the kg). You see every row before anything is saved, rows without a selling price are listed and left out, and stock already in the app is never overwritten.</p>
+    <p class="muted small">Fill in the <b>import template</b>: one row per selling unit (bottle, pack, carton…); rows with the same product key belong to one product. You see every row before anything is saved, rows without a selling price are listed and left out, and stock already in the app is never overwritten.</p>
     <div data-preview></div>
   </div>` });
   const box = $('[data-preview]', m.el)!;
@@ -565,9 +558,9 @@ async function cataloguePane(pane: HTMLElement) {
   const items = await call<CatalogueItem[]>('list_catalogue', { includeHidden: true });
   let q = '';
   pane.innerHTML = `<section class="panel">
-    <header class="panel-head"><div><h2>Product catalogue</h2><p class="muted small">Names to pick from when adding an item. Picking a name does not add stock; you still set units, prices and stock. Correct a spelling or hide names you never sell.</p></div></header>
+    <header class="panel-head"><div><h2>Product catalogue</h2><p class="muted small">Names to pick from when adding a product. Picking a name does not add stock; you still set units, prices and stock. Correct a spelling or hide names you never sell.</p></div></header>
     <form class="inline-form" data-cadd>
-      <input name="name" maxlength="120" required placeholder="New name, e.g. Ofada Rice 50kg" aria-label="New catalogue name">
+      <input name="name" maxlength="120" required placeholder="New product name, e.g. as written on the bottle" aria-label="New catalogue name">
       <input name="category" maxlength="60" list="cat-cats" placeholder="Category" aria-label="Category"><datalist id="cat-cats">${[...new Set(items.map((i) => i.category))].map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
       <button class="btn btn-primary">${icon('plus', 16)} Add</button>
     </form>

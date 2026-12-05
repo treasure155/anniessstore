@@ -67,7 +67,7 @@ pub const TEMPLATES: &[Template] = &[
                       "Women's Perfumes", "Body Spray", "Body Mist", "Body Splash", "Perfume Extract", "Perfume Concentrate", "Perfume Refill",
                       "Perfume Gift Sets", "Solid Perfumes", "Hair Perfumes", "Deodorant Perfumes", "Fragrance Oils", "Oud Oil", "Musk Oil",
                       "Perfume Samples", "Travel-size Perfumes"],
-        units: &["piece", "bottle", "set", "pack", "carton", "dozen", "ml"],
+        units: &["piece", "bottle", "jar", "tube", "ml", "cl", "g", "kg", "litre", "pack", "carton", "dozen", "set", "sachet", "pair"],
         extra_payment_methods: &[],
         settings: &[("label_item", "Product"), ("label_items", "Products"), ("receipt_title", "Sales receipt"), ("receipt_prefix", "ANC"), ("receipt_footer", "Thank you for your patronage.")],
         samples: &[],

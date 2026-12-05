@@ -183,7 +183,7 @@ async function receipts(body: HTMLElement) {
   body.innerHTML = `${head('Receipts & tax', 'What prints at the top and bottom of every receipt.')}
     <div class="split-preview"><form class="stack" novalidate>
       <div class="grid-2">
-        <label class="field"><span>Receipt title</span><input name="receipt_title" maxlength="60" value="${val('receipt_title')}"><small>e.g. Sales receipt, Laundry ticket, Invoice.</small></label>
+        <label class="field"><span>Receipt title</span><input name="receipt_title" maxlength="60" value="${val('receipt_title')}"><small>e.g. Sales receipt, Invoice.</small></label>
         <label class="field"><span>Number prefix</span><input name="receipt_prefix" maxlength="8" value="${val('receipt_prefix')}" spellcheck="false"><small>Letters or numbers, up to 8.</small></label>
       </div>
       <label class="field"><span>Message at the bottom</span><textarea name="receipt_footer" rows="3" maxlength="300">${val('receipt_footer')}</textarea></label>
@@ -221,14 +221,12 @@ function selling(body: HTMLElement, ctx: ViewCtx) {
   body.innerHTML = `${head('Selling rules & wording', 'Adjust how the till behaves and what things are called, so the app speaks your business language.')}
     <form class="stack form-narrow">
       <fieldset class="subtle stack"><legend>At the till</legend>
-        ${check('allow_price_override', 'Let cashiers change prices on a sale', 'Useful for farm produce, bulk buyers and negotiated prices. Managers can always change prices.')}
+        ${check('allow_price_override', 'Let cashiers change prices on a sale', 'Useful for bulk buyers and negotiated prices. Managers can always change prices.')}
         ${check('allow_negative_stock', 'Allow selling when stock shows zero', 'Keep this off unless you sell before recording deliveries. Counts can go below zero.')}
-        ${check('track_collection', 'Track orders for pickup', 'Each receipt gets In progress, Ready and Collected stages with a collection date. Ideal for dry cleaning, tailoring and repairs.')}
+        ${check('track_collection', 'Track orders for pickup', 'Each receipt gets In progress, Ready and Collected stages with a collection date. Useful for gift sets and orders collected later.')}
         ${check('require_shift', 'Cashiers must open a shift before selling', 'They count the float at the start and the cash at the end. Any shortage shows under Shifts & cash-up.')}
       </fieldset>
       <fieldset class="subtle stack"><legend>Extra features</legend>
-        ${check('feature_recipes', 'Recipes for meals and services', 'Selling a meal takes its ingredients (rice, oil, chicken…) out of kitchen stock and works out its true cost.')}
-        ${check('feature_flocks', 'Broiler flock tracking', 'Adds the Flocks page: deaths, feed, weights, costs and profit for each batch of birds.')}
         <div class="grid-2">
           <label class="field"><span>Warn about expiry this many days ahead</span><input name="expiry_warn_days" type="number" min="1" max="365" value="${val('expiry_warn_days') || '30'}"></label>
           <label class="field"><span>WhatsApp country code</span><span class="input-affix"><span class="affix">+</span><input name="whatsapp_country_code" inputmode="numeric" maxlength="4" value="${val('whatsapp_country_code') || '234'}"></span><small>Turns 0803… into +234 803… when sending receipts.</small></label>
@@ -240,7 +238,7 @@ function selling(body: HTMLElement, ctx: ViewCtx) {
           <label class="field"><span>Many items are called</span><input name="label_items" maxlength="30" value="${val('label_items')}" placeholder="Items"></label>
           <label class="field"><span>A buyer is called</span><input name="label_customer" maxlength="30" value="${val('label_customer')}" placeholder="Customer"></label>
         </div>
-        <small class="muted">For example: Product / Products / Customer for a supermarket, Menu item / Menu items / Guest for an eatery, Service / Services / Client for a laundry.</small>
+        <small class="muted">For example: Product / Products / Customer, or Perfume / Perfumes / Client</small>
       </fieldset>
       <div class="form-actions start"><button class="btn btn-primary">Save</button></div>
     </form>`;
@@ -249,7 +247,7 @@ function selling(body: HTMLElement, ctx: ViewCtx) {
     e.preventDefault();
     const v = formValues(form);
     save({ allow_price_override: v.allow_price_override, allow_negative_stock: v.allow_negative_stock, track_collection: v.track_collection, require_shift: v.require_shift,
-      feature_recipes: v.feature_recipes, feature_flocks: v.feature_flocks, expiry_warn_days: v.expiry_warn_days || '30', whatsapp_country_code: v.whatsapp_country_code || '234', label_item: v.label_item || 'Item', label_items: v.label_items || 'Items', label_customer: v.label_customer || 'Customer' }, $('.btn-primary', form) as HTMLButtonElement, ctx.refreshChrome);
+      feature_recipes: store.flag('feature_recipes') ? '1' : '0', feature_flocks: store.flag('feature_flocks') ? '1' : '0', expiry_warn_days: v.expiry_warn_days || '30', whatsapp_country_code: v.whatsapp_country_code || '234', label_item: v.label_item || 'Item', label_items: v.label_items || 'Items', label_customer: v.label_customer || 'Customer' }, $('.btn-primary', form) as HTMLButtonElement, ctx.refreshChrome);
   });
 }
 

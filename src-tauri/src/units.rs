@@ -197,7 +197,7 @@ pub fn plural_name(name: &str) -> String {
     let (head, last) = match name.rsplit_once(' ') { Some((h, l)) => (format!("{h} "), l), None => (String::new(), name) };
     let lower = last.to_lowercase();
     let irregular = [("loaf", "loaves"), ("half", "halves"), ("knife", "knives"), ("leaf", "leaves"), ("shelf", "shelves"), ("person", "people")];
-    let p = if lower.ends_with('s') || last.chars().any(|c| c.is_ascii_digit()) { last.to_string() }
+    let p = if lower.ends_with('s') || last.chars().any(|c| c.is_ascii_digit()) || ["ml", "cl", "g", "kg", "l"].contains(&lower.as_str()) { last.to_string() }
         else if let Some((_, pl)) = irregular.iter().find(|(s, _)| *s == lower) { pl.to_string() }
         else if ["x", "z", "ch", "sh"].iter().any(|e| lower.ends_with(e)) { format!("{last}es") }
         else if lower.ends_with('y') && !lower.ends_with("ay") && !lower.ends_with("ey") && !lower.ends_with("oy") && !lower.ends_with("uy") { format!("{}ies", &last[..last.len() - 1]) }

@@ -11,7 +11,7 @@ const today = () => new Date();
 let range = { from: isoDate(new Date(today().getFullYear(), today().getMonth(), 1)), to: isoDate(today()) };
 
 export async function render(ctx: ViewCtx) {
-  ctx.header('Expenses', 'Diesel, salaries, rent and other running costs. Reports take them off your profit.', `
+  ctx.header('Expenses', 'Rent, salaries, electricity and other running costs. Reports take them off your profit.', `
     <button class="btn btn-ghost" data-export>${icon('download', 16)} Export</button>
     <button class="btn btn-primary" data-new>${icon('plus', 16)} Record expense</button>`);
   ctx.main.innerHTML = `<div class="toolbar">

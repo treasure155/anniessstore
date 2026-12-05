@@ -609,19 +609,19 @@ pub fn template_bytes() -> Result<Vec<u8>, String> {
             ("Annies Cosmetics: product import template", true),
             ("", false),
             ("1. Fill in the “Products” sheet. Keep the first row (the headings) as it is. The “Examples” sheet shows how.", false),
-            ("2. One row per selling unit. Rows with the same Product key are one item. Example: Indomie Onion with a packet row, a carton row and a half carton row.", false),
-            ("3. Base stock unit = the smallest unit you count stock in (packet, bottle, cup). All selling units draw on the same stock.", false),
-            ("4. Purchase unit + Conversion quantity = what you buy in and how many base units it holds (carton = 40 packets; rice bag = 228 cups).", false),
-            ("5. Selling-unit conversion quantity = how many base units each selling unit holds (half carton = 20; custard = 19; half custard = 9.5).", false),
+            ("2. One row per selling unit. Rows with the same Product key are one item. Example: one perfume with a bottle row, a carton row and a half carton row.", false),
+            ("3. Base stock unit = the smallest unit you count stock in (piece, bottle, jar, ml). All selling units draw on the same stock.", false),
+            ("4. Purchase unit + Conversion quantity = what you buy in and how many base units it holds (carton = 24 bottles; dozen = 12 pieces).", false),
+            ("5. Selling-unit conversion quantity = how many base units each selling unit holds (half carton = 12; half dozen = 6).", false),
             ("6. Selling price is the price of one selling unit. Each unit has its own price (half a carton is not always half the carton price).", false),
             ("7. Purchase price is the cost of one purchase unit (or one base unit when there is no purchase unit).", false),
             ("8. Opening stock and Reorder level are counted in the purchase unit (e.g. 20 cartons), or in the base unit when there is no purchase unit.", false),
             ("9. Wholesale price is optional; if you give one, also give “Wholesale from quantity”.", false),
             ("10. In Annies Cosmetics: Inventory → Excel → Import. You will see a preview before anything is saved. Existing stock is never overwritten.", false),
             ("", false),
-            ("Rice: 1 bag = 12 custards = 228 cups. 1 custard = 19 cups. Half custard = 9.5 cups. Half bag = 6 custards (114 cups). Quarter bag = 3 custards (57 cups).", false),
-            ("Register each rice brand (Ofada, Abakaliki, Mama Gold…) as its own item so each keeps its own stock and prices.", false),
-            ("Prices in the Examples sheet are only examples. Use your own.", true),
+            ("Units: piece, bottle, jar, tube, ml, cl, g, kg, litre, pack, carton, dozen, set, sachet, pair.", false),
+            ("Register each perfume size (100ml, 50ml…) as its own item so each keeps its own stock and prices.", false),
+            ("The Examples sheet uses made-up sample names and prices only. Use your own.", true),
         ];
         for (i, (t, bold)) in lines.iter().enumerate() {
             if *bold { ws.write_string_with_format(i as u32, 0, *t, &Format::new().set_bold()).map_err(xerr)?; } else { ws.write_string_with_format(i as u32, 0, *t, &f.wrap).map_err(xerr)?; }
@@ -635,21 +635,15 @@ pub fn template_bytes() -> Result<Vec<u8>, String> {
         let ws = wb.add_worksheet().set_name("Examples").map_err(xerr)?;
         header_row(ws, &f, &HEADERS, &WIDTHS)?;
         let mut r = 1u32;
-        let ind = ["IND-ONION", "Indomie Onion", "Indomie", "Noodles", "Onion", "70g", "carton", "packet", ""];
-        product_row(ws, &f, r, ind, "packet", 1.0, Some(10800.0), Some(300.0), None, None, Some(20.0), Some(2.0), "", "IND-ONION", "Onion flavour", Some(40.0))?; r += 1;
-        product_row(ws, &f, r, ind, "carton", 40.0, None, Some(11500.0), None, None, None, None, "", "", "", None)?; r += 1;
-        product_row(ws, &f, r, ind, "half carton", 20.0, None, Some(5900.0), None, None, None, None, "", "", "", None)?; r += 1;
-        let rice = ["RICE-OFADA", "Ofada Rice", "Ofada", "Rice", "", "", "bag", "cup", ""];
-        for (unit, factor, price) in [("cup", 1.0, 300.0), ("bag", 228.0, 65000.0), ("half bag", 114.0, 33000.0), ("quarter bag", 57.0, 17000.0), ("custard", 19.0, 6000.0), ("half custard", 9.5, 3100.0)] {
-            let first = unit == "cup";
-            product_row(ws, &f, r, rice, unit, factor, if first { Some(60000.0) } else { None }, Some(price), None, None, if first { Some(10.0) } else { None }, if first { Some(2.0) } else { None }, "", if first { "RICE-OFADA" } else { "" }, "", if first { Some(228.0) } else { None })?;
-            r += 1;
-        }
-        let oil = ["POWER-1L", "Power Oil", "Power", "Cooking oil", "", "1 litre", "carton", "bottle", ""];
-        product_row(ws, &f, r, oil, "bottle", 1.0, Some(27000.0), Some(2500.0), Some(2400.0), Some(6.0), Some(5.0), Some(1.0), "", "POWER-1L", "", Some(12.0))?; r += 1;
-        product_row(ws, &f, r, oil, "carton", 12.0, None, Some(29000.0), None, None, None, None, "", "", "", None)?; r += 1;
-        product_row(ws, &f, r, oil, "half carton", 6.0, None, Some(14800.0), None, None, None, None, "", "", "", None)?; r += 1;
-        ws.write_string_with_format(r + 1, 1, "Example prices only.", &f.note).map_err(xerr)?;
+        let edp = ["SAMPLE-EDP", "Sample Perfume 100ml", "Sample Brand", "Eau de Parfum (EDP)", "", "100ml", "carton", "bottle", ""];
+        product_row(ws, &f, r, edp, "bottle", 1.0, Some(240000.0), Some(15000.0), None, None, Some(2.0), Some(1.0), "", "SAMPLE-EDP", "Sample row: replace with your own", Some(24.0))?; r += 1;
+        product_row(ws, &f, r, edp, "carton", 24.0, None, Some(330000.0), None, None, None, None, "", "", "", None)?; r += 1;
+        product_row(ws, &f, r, edp, "half carton", 12.0, None, Some(168000.0), None, None, None, None, "", "", "", None)?; r += 1;
+        let oil = ["SAMPLE-OIL", "Sample Perfume Oil 12ml", "Sample Brand", "Perfume Oil", "", "12ml", "dozen", "piece", ""];
+        product_row(ws, &f, r, oil, "piece", 1.0, Some(18000.0), Some(2000.0), Some(1800.0), Some(6.0), Some(3.0), Some(1.0), "", "SAMPLE-OIL", "", Some(12.0))?; r += 1;
+        product_row(ws, &f, r, oil, "dozen", 12.0, None, Some(21000.0), None, None, None, None, "", "", "", None)?; r += 1;
+        product_row(ws, &f, r, oil, "half dozen", 6.0, None, Some(10800.0), None, None, None, None, "", "", "", None)?; r += 1;
+        ws.write_string_with_format(r + 1, 1, "Sample names and prices only.", &f.note).map_err(xerr)?;
     }
     wb.save_to_buffer().map_err(xerr)
 }
