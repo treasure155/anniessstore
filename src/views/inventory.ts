@@ -26,7 +26,11 @@ type Tab = 'items' | 'expiry' | 'categories' | 'catalogue' | 'history';
 let tab: Tab = 'items';
 const f = { search: '', category: '', kind: '', low: false, archived: false };
 
+/** Set on each render so table buttons can open other pages. */
+let goTo: ViewCtx['go'] = () => undefined;
+
 export async function render(ctx: ViewCtx) {
+  goTo = ctx.go;
   if (ctx.params.low) { f.low = true; tab = 'items'; }
   if (ctx.params.tab) tab = ctx.params.tab as Tab;
   ctx.header('Inventory', `${store.label('items')}, services and the stock you keep.`, `
@@ -109,6 +113,7 @@ async function itemsPane(pane: HTMLElement) {
           <td class="actions-col">
             ${p.kind !== 'material' && p.active && (store.flag('feature_recipes') || p.has_recipe) ? `<button class="btn btn-ghost btn-sm" data-recipe="${p.id}">Recipe</button>` : ''}
             ${p.track_stock && p.active ? `<button class="btn btn-ghost btn-sm" data-stock="${p.id}">${icon('stock', 15)} Stock</button>` : ''}
+            ${p.kind !== 'material' ? `<button class="icon-btn" data-item-sales="${p.id}" aria-label="Sales history of ${esc(p.name)}" title="Sales history">${icon('chart', 16)}</button>` : ''}
             <button class="icon-btn" data-edit="${p.id}" aria-label="Edit ${esc(p.name)}">${icon('edit', 16)}</button>
           </td></tr>`;
       }).join('')}</tbody></table></div>`
@@ -130,6 +135,8 @@ async function itemsPane(pane: HTMLElement) {
     const reload = async () => { await store.loadProducts(true); draw(); };
     const edit = t.closest<HTMLElement>('[data-edit]');
     if (edit) itemForm(store.products.find((p) => p.id === Number(edit.dataset.edit))!, reload);
+    const hs = t.closest<HTMLElement>('[data-item-sales]');
+    if (hs) { goTo('item-sales', { product: Number(hs.dataset.itemSales) }); return; }
     const st = t.closest<HTMLElement>('[data-stock]');
     if (st) stockForm(store.products.find((p) => p.id === Number(st.dataset.stock))!, reload);
     const rc = t.closest<HTMLElement>('[data-recipe]');

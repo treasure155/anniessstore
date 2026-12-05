@@ -14,6 +14,7 @@ mod excel;
 mod flocks;
 mod held;
 mod inventory;
+mod item_sales;
 mod license;
 mod purchases;
 mod recovery;
@@ -126,7 +127,7 @@ pub fn run() {
             // broiler flocks
             flocks::list_flocks, flocks::get_flock, flocks::save_flock, flocks::close_flock, flocks::add_flock_entry, flocks::delete_flock_entry, flocks::delete_flock,
             // reports, files & backups
-            reports::dashboard, reports::sales_report, reports::business_summary, activity::list_activity, reports::save_export,
+            reports::dashboard, reports::sales_report, reports::business_summary, activity::list_activity, item_sales::product_stock_runs, item_sales::product_sales, reports::save_export,
             backup::backup_status, backup::save_backup_settings, backup::backup_now, reset::reset_business_data,
             // email
             email::send_receipt_email, email::send_test_email,

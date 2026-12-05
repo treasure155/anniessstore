@@ -70,7 +70,7 @@ export async function render(ctx: ViewCtx) {
 
   const open = async (id: number) => {
     const r = await call<Receipt>('get_receipt', { receiptId: id });
-    openReceipt(r, load);
+    openReceipt(r, load, ctx.go);
   };
 
   await load();
@@ -97,7 +97,7 @@ export async function render(ctx: ViewCtx) {
     rows.map((r) => [r.receipt_no, r.created_at, r.customer_name, r.cashier_name, r.payment_status, r.fulfilment_status, r.item_count, nairaPlain(r.total_kobo), nairaPlain(r.returned_kobo), nairaPlain(r.amount_paid_kobo - r.refunded_kobo), nairaPlain(r.payment_status === 'void' ? 0 : owed(r))])));
 }
 
-function openReceipt(r: Receipt, onChange: () => void) {
+export function openReceipt(r: Receipt, onChange: () => void, go?: ViewCtx['go']) {
   const collection = r.fulfilment_status !== 'none' && r.payment_status !== 'void';
   const m = modal({ title: r.receipt_no, subtitle: `${relativeDay(r.created_at)} · ${r.cashier_name}`, size: 'drawer', body: `
     <div class="drawer-status">${statusPill(r.payment_status)} ${fulfilPill(r.fulfilment_status)}</div>
@@ -106,6 +106,9 @@ function openReceipt(r: Receipt, onChange: () => void) {
       ${(['pending', 'ready', 'collected'] as const).map((s) => `<button class="seg-btn ${r.fulfilment_status === s ? 'is-on' : ''}" data-fulfil="${s}">${FULFIL[s][0]}</button>`).join('')}
     </div>` : ''}
     <div class="paper-wrap">${receiptMarkup(r, { width: '80' })}</div>
+    ${go && auth.can('manager') && r.items.some((i) => i.product_id) ? `<h3 class="section-title">Sales history of these items</h3>
+      <p class="muted small">See every sale of an item from the day its stock came in until it ran out, with the cost and profit.</p>
+      <div class="item-hist-links">${[...new Map(r.items.filter((i) => i.product_id).map((i) => [i.product_id, i])).values()].map((i) => `<button type="button" class="btn btn-ghost btn-sm" data-item-sales="${i.product_id}">${icon('chart', 15)} ${esc(i.product_name)}</button>`).join('')}</div>` : ''}
     ${r.payments.length > 1 || r.balance_kobo > 0 || r.payments.some((p) => p.created_at.slice(0, 10) !== r.created_at.slice(0, 10)) ? `<h3 class="section-title">Payment history</h3>
       <ul class="history">${r.payments.map((p) => `<li><span>${esc(p.method)}${p.reference ? ` <small class="muted">(${esc(p.reference)})</small>` : ''}<small class="muted block">${esc(relativeDay(p.created_at))} by ${esc(p.received_by || '—')}</small></span><b>${money(p.amount_kobo)}</b></li>`).join('') || '<li class="muted">No payments yet</li>'}</ul>` : ''}
     ${r.returns.length ? `<h3 class="section-title">Returns</h3>
@@ -118,7 +121,8 @@ function openReceipt(r: Receipt, onChange: () => void) {
       ${auth.can('manager') && r.payment_status !== 'void' && !r.returned_kobo ? `<button class="btn btn-ghost btn-danger-text" data-void>Void receipt</button>` : ''}
     </div>` });
 
-  const refresh = async (next: Receipt) => { m.close(); onChange(); openReceipt(next, onChange); };
+  const refresh = async (next: Receipt) => { m.close(); onChange(); openReceipt(next, onChange, go); };
+  m.el.querySelectorAll<HTMLButtonElement>('[data-item-sales]').forEach((b) => b.addEventListener('click', () => { m.close(); go?.('item-sales', { product: Number(b.dataset.itemSales) }); }));
   $('[data-print]', m.el)!.addEventListener('click', () => printReceipt(r));
   $('[data-email]', m.el)!.addEventListener('click', () => emailDialog(r, onChange));
   $('[data-wa]', m.el)!.addEventListener('click', () => shareReceipt(r, () => shareWhatsApp(r.customer_phone, receiptText(r))));

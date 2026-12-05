@@ -167,8 +167,8 @@ function shrinkImage(file: File, max: number): Promise<string> {
 
 function sampleReceipt(): Receipt {
   const items = (store.products.filter((p) => p.kind !== 'material').slice(0, 3));
-  const lines = items.length ? items.map((p, i) => ({ id: i + 1, returned_qty: 0, sold_as: '', product_name: p.name, product_kind: p.kind, unit: p.unit, quantity: i + 1, unit_price_kobo: p.selling_price_kobo, line_total_kobo: p.selling_price_kobo * (i + 1) }))
-    : [{ id: 1, returned_qty: 0, sold_as: '', product_name: 'Sample item', product_kind: 'product' as const, unit: 'piece', quantity: 2, unit_price_kobo: 250000, line_total_kobo: 500000 }];
+  const lines = items.length ? items.map((p, i) => ({ id: i + 1, product_id: null, returned_qty: 0, sold_as: '', product_name: p.name, product_kind: p.kind, unit: p.unit, quantity: i + 1, unit_price_kobo: p.selling_price_kobo, line_total_kobo: p.selling_price_kobo * (i + 1) }))
+    : [{ id: 1, product_id: null, returned_qty: 0, sold_as: '', product_name: 'Sample item', product_kind: 'product' as const, unit: 'piece', quantity: 2, unit_price_kobo: 250000, line_total_kobo: 500000 }];
   const subtotal = lines.reduce((a, l) => a + l.line_total_kobo, 0);
   const rate = store.flag('tax_enabled') ? Number(store.settings.tax_rate || 0) : 0;
   const tax = Math.round((subtotal * rate) / 100);

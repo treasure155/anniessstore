@@ -29,6 +29,7 @@ export const VIEWS: ViewDef[] = [
   { id: 'flocks', label: 'Flocks', icon: 'bird', min: 'cashier', when: () => store.flag('feature_flocks'), load: () => import('./flocks') },
   { id: 'reports', label: 'Reports', icon: 'chart', min: 'manager', load: () => import('./reports') },
   { id: 'summary', label: 'All-time summary', icon: 'chart', min: 'manager', load: () => import('./summary') },
+  { id: 'item-sales', label: 'Item sales history', icon: 'chart', min: 'manager', load: () => import('./item-sales') },
   { id: 'activity', label: 'Activity log', icon: 'clock', min: 'manager', load: () => import('./activity') },
   { id: 'staff', label: 'Staff', icon: 'badge', min: 'owner', load: () => import('./staff') },
   { id: 'settings', label: 'Settings', icon: 'sliders', min: 'cashier', load: () => import('./settings') },
@@ -66,6 +67,7 @@ export const GROUPS: Group[] = [
   ] },
   { id: 'business', label: 'Business', hint: 'Staff, settings, activity', icon: 'sliders', tone: 'purple', tiles: [
     { label: 'Settings', hint: 'Business, receipts, colours', icon: 'sliders', view: 'settings', min: 'owner' },
+    { label: 'Item sales history', hint: 'Each stock lot: sales, cost, profit', icon: 'chart', view: 'item-sales', min: 'manager' },
     { label: 'Activity log', hint: 'Edits, changes, corrections', icon: 'clock', view: 'activity', min: 'manager' },
     { label: 'Staff', hint: 'Accounts and roles', icon: 'badge', view: 'staff', min: 'owner' },
     { label: 'Backup', hint: 'Copies of your data', icon: 'download', view: 'settings', params: { section: 'backup' }, min: 'owner' },

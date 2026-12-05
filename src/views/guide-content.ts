@@ -29,6 +29,7 @@ export const GUIDE: GuideSection[] = [
       ['Expiry dates', 'Record batches with expiry dates, sell the oldest first, and get warned before stock expires.'],
       ['WhatsApp and statements', 'Send receipts and customer statements of account on WhatsApp, or print them.'],
       ['Held sales and labels', 'Park a sale and serve the next customer; print shelf labels with barcodes.'],
+      ['Item sales history', 'Each lot of stock from when it came in until it ran out: quantity sold, total sales, cost price and profit, with every receipt.'],
       ['Activity log', 'Every edit, price change, stock correction and void: who did it, when, and what it was before.'],
       ['Backups and updates', 'Automatic daily backups and safe updates from your provider.'],
     ])}
@@ -178,6 +179,18 @@ export const GUIDE: GuideSection[] = [
     <p>With pickup tracking on (Settings → Selling rules), each receipt has <b>In progress</b>, <b>Ready</b> and <b>Collected</b> buttons. Mark orders Ready when done, and Collected when the customer takes them.</p>
     <h3>Voiding (Manager or Owner)</h3>
     <p>Open the receipt, click <b>Void receipt</b>, type a reason and confirm. Stock goes back and the sale leaves the reports. Receipts are never deleted.</p>`,
+  },
+  {
+    id: 'itemsales', title: 'Item sales history', who: 'Manager or Owner',
+    html: `<p class="guide-lead">See everything one product sold from the day its stock came in until it ran out, with the cost price and the profit.</p>
+    <ol>
+      <li>Open it from a receipt: <b>Receipts</b> → open a receipt → <b>Sales history of these items</b> → tap the product. Or from <b>Inventory</b>: the chart button on the product's row. Or the side menu → <b>Item sales history</b> and choose the product.</li>
+      <li>The page lists each <b>lot of stock</b>: it starts when stock was added (opening stock, a delivery, a purchase) and ends when the stock ran out. A lot still on the shelf shows <b>In stock now</b>.</li>
+      <li>Tap a lot. You see the stock added (when, how much, by whom, at what cost), how much was sold, the <b>total sales</b>, the <b>cost price</b> of what was sold and the <b>profit</b> with its margin, then every sale in that lot with its receipt.</li>
+      <li>Tap any sale to open its receipt. Use <b>Choose dates</b> for any other period. Print or export the list.</li>
+    </ol>
+    <p>Example: 12 bottles of a body spray came in on Monday and finished on Friday. Tap that lot to see every bottle sold from Monday to Friday, what it sold for, what it cost and the profit.</p>
+    <p class="guide-note">Stock added before the earlier lot ran out stays in the same lot. Voided receipts are left out and returns are taken off. Stock removed as damaged or opened as a tester is shown on its own, not as sales.</p>`,
   },
   {
     id: 'inventory', title: 'Inventory', who: 'Manager or Owner',
