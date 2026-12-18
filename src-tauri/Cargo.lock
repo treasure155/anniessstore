@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "annies-cosmetics"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "argon2",
  "base64 0.22.1",

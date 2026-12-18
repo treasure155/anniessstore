@@ -118,6 +118,8 @@ impl Client {
             .set("Authorization", &format!("Bearer {}", self.key))
             .set("X-Estock-Install", &self.install)
             .set("X-Estock-Version", &self.version)
+            // Which app is syncing, so the store never mixes it up with eStock Manager on the same computer.
+            .set("X-Estock-App", "annies-cosmetics")
             .set("Accept", "application/json")
     }
 
