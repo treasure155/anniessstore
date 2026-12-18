@@ -61,12 +61,13 @@ pub const TEMPLATES: &[Template] = &[
     Template {
         key: "perfumes",
         name: "Annies Cosmetics",
-        summary: "Perfumes and fragrances.",
+        summary: "Perfumes, fragrances and men's clothing.",
         categories: &["Eau de Parfum (EDP)", "Eau de Toilette (EDT)", "Eau de Cologne", "Perfume Oil", "Arabic Perfumes", "Oud Perfumes", "Attar Perfumes",
                       "Roll-on Perfumes", "Pocket Perfumes", "Mini Perfumes", "Designer Perfumes", "Luxury Perfumes", "Unisex Perfumes", "Men's Perfumes",
                       "Women's Perfumes", "Body Spray", "Body Mist", "Body Splash", "Perfume Extract", "Perfume Concentrate", "Perfume Refill",
                       "Perfume Gift Sets", "Solid Perfumes", "Hair Perfumes", "Deodorant Perfumes", "Fragrance Oils", "Oud Oil", "Musk Oil",
-                      "Perfume Samples", "Travel-size Perfumes"],
+                      "Perfume Samples", "Travel-size Perfumes",
+                      "Male Trousers", "Male Singlet", "Male Boxers - Shorts", "Male T-shirt"],
         units: &["piece", "bottle", "jar", "tube", "ml", "cl", "g", "kg", "litre", "pack", "carton", "dozen", "set", "sachet", "pair"],
         extra_payment_methods: &[],
         settings: &[("label_item", "Product"), ("label_items", "Products"), ("receipt_title", "Sales receipt"), ("receipt_prefix", "ANC"), ("receipt_footer", "Thank you for your patronage.")],
@@ -587,7 +588,7 @@ mod tests {
         let cats: Vec<String> = { let mut st = conn.prepare("SELECT name FROM categories").unwrap(); st.query_map([], |r| r.get(0)).unwrap().map(|x| x.unwrap()).collect() };
         for c in ["Eau de Parfum (EDP)", "Oud Perfumes", "Men's Perfumes", "Perfume Gift Sets", "Travel-size Perfumes"] { assert!(cats.iter().any(|x| x == c), "missing {c}"); }
         assert!(cats.len() >= 30);
-        assert_eq!(TEMPLATES.iter().find(|t| t.key == "perfumes").unwrap().categories.len(), 30);
+        assert_eq!(TEMPLATES.iter().find(|t| t.key == "perfumes").unwrap().categories.len(), 34);
     }
 
     fn stock(conn: &Connection, name: &str) -> f64 { conn.query_row("SELECT stock_qty FROM products WHERE name=?1", [name], |r| r.get(0)).unwrap() }

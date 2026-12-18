@@ -8,7 +8,7 @@ use tauri::Manager;
 /// installations of the earlier Eatery Manager upgrade in place.
 pub const DB_FILE: &str = "eatery-manager.sqlite3";
 #[cfg_attr(not(test), allow(dead_code))]
-pub const SCHEMA_VERSION: i64 = 7;
+pub const SCHEMA_VERSION: i64 = 9;
 
 pub fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
@@ -79,6 +79,12 @@ pub fn migrate(conn: &Connection) -> Result<(), String> {
     }
     if user_version(conn)? < 7 {
         run_migration(conn, include_str!("../migrations/007_activity_log.sql"), 7, false)?;
+    }
+    if user_version(conn)? < 8 {
+        run_migration(conn, include_str!("../migrations/008_online_store.sql"), 8, false)?;
+    }
+    if user_version(conn)? < 9 {
+        run_migration(conn, include_str!("../migrations/009_clothing_line.sql"), 9, false)?;
     }
     // Data steps that need code rather than SQL. Each is safe to repeat.
     crate::held::upgrade_baselines(conn)?;

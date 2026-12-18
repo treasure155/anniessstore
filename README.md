@@ -7,7 +7,7 @@ It has the same features as eStock Manager 3.7, set up for one business:
 - **Create account and sign in.** The first run asks for the shop name and the owner account; nothing else.
 - **No licence, no trial, no activation.** The app is always fully unlocked.
 - **No security questions and no business-type picker.** Forgotten passwords are reset with the recovery key shown once at setup, or by the owner under Staff.
-- **Your 30 perfume categories** are loaded at setup (Eau de Parfum (EDP) … Travel-size Perfumes). No products or prices are invented: the shop adds its own in Inventory, by hand or from Excel.
+- **Your 30 perfume categories** (Eau de Parfum (EDP) … Travel-size Perfumes) and the **men's clothing line** (Male Trousers, Male Singlet, Male Boxers - Shorts, Male T-shirt) are loaded at setup. No products or prices are invented: the shop adds its own in Inventory, by hand or from Excel.
 - **Purple and gold** theme and the Annies logo throughout. Colours can still be changed in Settings → Colours & theme.
 - **No usage notice** is sent to TechAlpha.
 - Owner, Manager and Cashier roles, point of sale, barcode scanning, split payments, credit customers, receipts (58/80 mm or A4), returns, shifts, purchases and suppliers, expenses, expiry dates, held sales, low-stock printing, calculator (F4), dashboard profit, All-time summary, Activity log, backups and automatic updates.

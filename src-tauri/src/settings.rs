@@ -4,7 +4,7 @@ use crate::{auth::{self, Role}, db, sales::valid_email, AppState};
 use serde::Serialize;
 use std::collections::HashMap;
 
-const SECRET_KEYS: [&str; 1] = ["smtp_password"];
+const SECRET_KEYS: [&str; 2] = ["smtp_password", "online_store_key"];
 const BOOL_KEYS: [&str; 8] = ["tax_enabled", "allow_negative_stock", "allow_price_override", "track_collection", "email_bcc_self", "require_shift", "feature_flocks", "feature_recipes"];
 const MAX_LOGO_BYTES: usize = 700 * 1024;
 
