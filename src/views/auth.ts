@@ -180,7 +180,7 @@ async function renderRecover(root: HTMLElement, action: 'reset' | 'create_owner'
 async function renderSetup(root: HTMLElement, onSignedIn: SignedIn) {
   // Built for one business: perfume categories are loaded automatically, no type picker and no security questions.
   root.innerHTML = `<main class="auth auth-setup">
-    ${brandPanel('Welcome to Annies Cosmetics', 'Create the owner account to get started. Your 30 perfume categories are ready; you add the products and prices.')}
+    ${brandPanel('Welcome to Annies Cosmetics', 'Create the owner account to get started. Your perfume and men’s clothing categories are ready; you add the products and prices.')}
     <section class="auth-main">
       <form class="auth-form auth-form-wide stack" id="setup-form" novalidate>
         <ol class="steps" aria-label="Setup steps"><li class="is-on" data-step-dot="1">Your shop</li><li data-step-dot="2">Owner account</li></ol>

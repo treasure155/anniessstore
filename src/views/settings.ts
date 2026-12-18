@@ -15,7 +15,7 @@ import { dateLabel, relativeDay } from '../lib/format';
 import type { ViewCtx } from './shell';
 import { heldPasswordSection } from './held-password-ui';
 
-type Section = 'business' | 'receipts' | 'selling' | 'appearance' | 'email' | 'payments' | 'type' | 'security' | 'backup' | 'reset' | 'licence' | 'updates' | 'account' | 'about';
+type Section = 'business' | 'receipts' | 'selling' | 'appearance' | 'email' | 'payments' | 'online' | 'type' | 'security' | 'backup' | 'reset' | 'licence' | 'updates' | 'account' | 'about';
 const SECTIONS: Array<{ key: Section; label: string; icon: string; owner: boolean }> = [
   { key: 'business', label: 'Business profile', icon: 'store', owner: true },
   { key: 'receipts', label: 'Receipts & tax', icon: 'receipt', owner: true },
@@ -23,6 +23,7 @@ const SECTIONS: Array<{ key: Section; label: string; icon: string; owner: boolea
   { key: 'appearance', label: 'Colours & theme', icon: 'palette', owner: true },
   { key: 'email', label: 'Email', icon: 'mail', owner: true },
   { key: 'payments', label: 'Payment methods', icon: 'cash', owner: true },
+  { key: 'online', label: 'Online store', icon: 'refresh', owner: true },
   { key: 'security', label: 'Security & recovery', icon: 'shield', owner: true },
   { key: 'backup', label: 'Backup', icon: 'download', owner: true },
   { key: 'reset', label: 'Start afresh', icon: 'trash', owner: true },
@@ -86,7 +87,7 @@ export async function render(ctx: ViewCtx) {
   await show();
 }
 
-const SECTION_FNS = { business, receipts, selling, appearance, email, payments, type: businessType, security, backup, reset: startAfresh, licence: licenceSection, updates, account, about } as Record<Section, (b: HTMLElement, c: ViewCtx) => Promise<void> | void>;
+const SECTION_FNS = { business, receipts, selling, appearance, email, payments, online: onlineStore, type: businessType, security, backup, reset: startAfresh, licence: licenceSection, updates, account, about } as Record<Section, (b: HTMLElement, c: ViewCtx) => Promise<void> | void>;
 
 async function save(values: Record<string, string>, btn: HTMLButtonElement | null, after?: () => void) {
   await withBusy(btn, async () => {
@@ -712,4 +713,79 @@ function showKeyModal(key: string) {
     <div class="form-actions"><button class="btn btn-ghost" data-print>${icon('print', 16)} Print</button><button class="btn btn-primary" data-close>I have saved it</button></div>
   </div>` });
   m.el.querySelector('[data-print]')!.addEventListener('click', () => printHtml(`<article class="key-sheet"><h1>Annies Cosmetics recovery key</h1><p><b>${esc(store.settings.business_name || '')}</b> · ${esc(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</p><div class="key-sheet-key">${esc(key)}</div><p>Use with Forgot password or Create a new owner account on the sign-in screen. Keep it private and away from the shop counter.</p></article>`));
+}
+
+// ---------------------------------------------------------------- online store
+
+type OnlineStatus = {
+  enabled: boolean; url: string; key_set: boolean; install_id: string; interval_min: string;
+  last_sync: string; last_result: string; last_error: string; waiting_answers: number;
+  orders_recorded: number; lines_short: number; syncing: boolean;
+};
+
+async function onlineStore(body: HTMLElement) {
+  let st = await call<OnlineStatus>('online_store_status');
+  let poll: number | undefined;
+
+  const draw = () => {
+    const state = st.enabled
+      ? (st.last_error && (!st.last_sync || st.last_error > st.last_sync) ? '<span class="pill pill-bad">Waiting for internet / store</span>' : '<span class="pill pill-ok">Connected</span>')
+      : '<span class="pill pill-info">Off</span>';
+    body.innerHTML = `${head('Online store', 'Sell this shop’s stock on your website. Annies Cosmetics stays the master: online orders come in as receipts and the website shows your real stock.')}
+      <div class="callout callout-info"><div><b>How it works</b><span>When this computer has internet, Annies Cosmetics collects paid online orders and records them as receipts (payment “Online store”), then sends every item’s units, prices and stock to the website. It does this every ${esc(st.interval_min || '60')} minutes, and tries every 5 minutes while the internet is down. If an online order asks for more than the shop has left, that line is not recorded here; the website refunds it to the customer’s wallet and asks them to choose another product.</span></div></div>
+      <section class="sub-panel stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3>Status ${state}</h3>${st.enabled ? `<button class="btn btn-ghost btn-sm" data-sync ${st.syncing ? 'disabled' : ''}>${icon('refresh', 15)} ${st.syncing ? 'Syncing…' : 'Sync now'}</button>` : ''}</div>
+        <p class="small">This installation: <b>${esc(st.install_id || '—')}</b> <span class="muted">(the website must be linked to this Install ID)</span></p>
+        ${st.last_sync ? `<p class="small">Last sync: <b>${esc(st.last_sync)}</b> · ${esc(st.last_result)}</p>` : '<p class="small muted">Not synced yet.</p>'}
+        ${st.last_error ? `<div class="callout callout-warn"><div><b>Last attempt</b><span>${esc(st.last_error)}</span></div></div>` : ''}
+        <p class="small muted">Online orders recorded: ${st.orders_recorded} · Lines refunded online for lack of stock: ${st.lines_short}${st.waiting_answers ? ` · ${st.waiting_answers} answer(s) waiting to reach the website` : ''}</p>
+      </section>
+      <form class="stack form-narrow" novalidate data-form>
+        <label class="field"><span>Store address</span><input name="url" maxlength="200" value="${esc(st.url)}" placeholder="https://api.yourshop.com" spellcheck="false" autocomplete="off"></label>
+        <label class="field"><span>Sync key</span><input name="key" type="password" maxlength="120" autocomplete="new-password" placeholder="${st.key_set ? 'Saved. Leave blank to keep it.' : 'estk_… (from the website: Admin → eStock Sync)'}"></label>
+        <label class="check"><input type="checkbox" name="enabled" ${st.enabled ? 'checked' : ''}><span><b>Sync with the online store</b><br><small class="muted">Turn off to pause. Nothing is deleted on either side.</small></span></label>
+        <div class="form-actions start"><button class="btn btn-primary">Save</button>${st.key_set ? '<button type="button" class="btn btn-ghost" data-disconnect>Remove sync key</button>' : ''}</div>
+      </form>`;
+
+    const form = $<HTMLFormElement>('[data-form]', body)!;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = formValues(form);
+      await withBusy(form.querySelector('button.btn-primary'), async () => {
+        st = await call<OnlineStatus>('online_store_save', { input: { url: v.url ?? '', key: v.key || null, enabled: !!form.querySelector<HTMLInputElement>('[name=enabled]')?.checked } });
+        toast(st.enabled ? 'Saved. Syncing with the online store…' : 'Saved');
+        draw();
+        watch();
+      });
+    };
+    $('[data-sync]', body)?.addEventListener('click', async (e) => {
+      try { await call('online_store_sync_now'); toast('Sync started'); st.syncing = true; draw(); watch(); }
+      catch (x) { toast(errText(x), 'error'); }
+      (e.target as HTMLButtonElement).blur();
+    });
+    $('[data-disconnect]', body)?.addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Remove the sync key?', message: 'Annies Cosmetics will stop syncing with the online store until a new key is entered. Receipts already recorded stay.', confirm: 'Remove key', danger: true });
+      if (ok === null) return;
+      st = await call<OnlineStatus>('online_store_disconnect');
+      toast('Sync key removed');
+      draw();
+    });
+  };
+
+  // While a sync runs, refresh the status every few seconds (stops when the section is left).
+  const watch = () => {
+    window.clearInterval(poll);
+    poll = window.setInterval(async () => {
+      if (!body.isConnected) { window.clearInterval(poll); return; }
+      try {
+        const next = await call<OnlineStatus>('online_store_status');
+        const finished = st.syncing && !next.syncing;
+        st = next;
+        if (finished || !next.syncing) { window.clearInterval(poll); draw(); }
+      } catch { window.clearInterval(poll); }
+    }, 3000);
+  };
+
+  draw();
+  if (st.syncing) watch();
 }

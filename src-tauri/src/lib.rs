@@ -16,6 +16,7 @@ mod held;
 mod inventory;
 mod item_sales;
 mod license;
+mod online_store;
 mod purchases;
 mod recovery;
 mod reports;
@@ -91,6 +92,7 @@ pub fn run() {
             backup::start_auto(app.handle().clone());
             // No usage notice: this build is private to Annies Cosmetics.
             let _ = telemetry::start as fn(tauri::AppHandle);
+            online_store::start(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -128,6 +130,8 @@ pub fn run() {
             flocks::list_flocks, flocks::get_flock, flocks::save_flock, flocks::close_flock, flocks::add_flock_entry, flocks::delete_flock_entry, flocks::delete_flock,
             // reports, files & backups
             reports::dashboard, reports::sales_report, reports::business_summary, activity::list_activity, item_sales::product_stock_runs, item_sales::product_sales, reports::save_export,
+            // online store (this app is the stock master; see online_store.rs)
+            online_store::online_store_status, online_store::online_store_save, online_store::online_store_sync_now, online_store::online_store_disconnect,
             backup::backup_status, backup::save_backup_settings, backup::backup_now, reset::reset_business_data,
             // email
             email::send_receipt_email, email::send_test_email,

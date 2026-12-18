@@ -34,7 +34,7 @@ export const GUIDE: GuideSection[] = [
       ['Backups and updates', 'Automatic daily backups and safe updates from your provider.'],
     ])}
     <h3>Your categories</h3>
-    <p>The app starts with your 30 perfume categories, from Eau de Parfum (EDP) to Travel-size Perfumes. Add your products and prices in <b>Inventory</b>, and add, rename or remove categories under <b>Settings → Categories</b>.</p>`,
+    <p>The app starts with your 30 perfume categories, from Eau de Parfum (EDP) to Travel-size Perfumes, and the men's clothing line: Male Trousers, Male Singlet, Male Boxers - Shorts and Male T-shirt. Add your products and prices in <b>Inventory</b>, and add, rename or remove categories under <b>Settings → Categories</b>.</p>`,
   },
   {
     id: 'navigate', title: 'Finding your way around',
@@ -48,7 +48,7 @@ export const GUIDE: GuideSection[] = [
     id: 'setup', title: 'First-time setup',
     html: `<p class="guide-lead">The first time the app opens it asks two short questions. This is done once per computer.</p>
     <ol>
-      <li><b>Your shop:</b> the shop name is filled in as Annies Cosmetics; change it if you like. Your 30 perfume categories are added for you.</li>
+      <li><b>Your shop:</b> the shop name is filled in as Annies Cosmetics; change it if you like. Your perfume and clothing categories are added for you.</li>
       <li><b>Owner account:</b> your full name, a username (letters, numbers, dots, dashes or underscores) and a password of at least 8 characters.</li>
       <li><b>Save your recovery key:</b> the app shows a 16-character key such as <code>K7QM-4XPA-9TRB-2HWN</code>. Print it or write it down, tick the box, then continue.</li>
     </ol>
@@ -179,6 +179,16 @@ export const GUIDE: GuideSection[] = [
     <p>With pickup tracking on (Settings → Selling rules), each receipt has <b>In progress</b>, <b>Ready</b> and <b>Collected</b> buttons. Mark orders Ready when done, and Collected when the customer takes them.</p>
     <h3>Voiding (Manager or Owner)</h3>
     <p>Open the receipt, click <b>Void receipt</b>, type a reason and confirm. Stock goes back and the sale leaves the reports. Receipts are never deleted.</p>`,
+  },
+  {
+    id: 'onlinestore', title: 'Online store', who: 'Owner',
+    html: `<p class="guide-lead">Sell the shop's stock on your website. Annies Cosmetics stays the master: online orders come in as receipts, and the website always shows your real stock and prices.</p>
+    <ol>
+      <li>On the website, open <b>Admin → eStock Sync</b>, link this computer's <b>Install ID</b> (shown in Settings → Online store) and copy the one-time <b>sync key</b>.</li>
+      <li>Here, open <b>Settings → Online store</b>, enter the store address and the sync key, tick <b>Sync with the online store</b> and click <b>Save</b>.</li>
+      <li>The app syncs one minute after it opens, then every hour, and every 5 minutes while the internet is down. <b>Sync now</b> runs it straight away.</li>
+    </ol>
+    <p>Each paid online order is recorded as a receipt (cashier and payment method <b>Online store</b>) and takes the items off your stock. If an order asks for more than the shop has left, that line is not recorded; the website refunds it to the customer's wallet.</p>`,
   },
   {
     id: 'itemsales', title: 'Item sales history', who: 'Manager or Owner',

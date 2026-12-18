@@ -170,7 +170,7 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
   const m = modal({ title: isNew ? `Add ${store.label('item').toLowerCase()}` : `Edit ${item.name}`, size: 'lg', body: `<form class="stack" novalidate autocomplete="off">
     <div class="field"><span>What is it?</span>
       <div class="seg seg-wide" role="radiogroup" aria-label="Type">
-        ${(Object.keys(KIND_LABEL) as Kind[]).map((k) => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? 'checked' : ''}><span><b>${KIND_LABEL[k]}</b><small>${{ product: 'Perfumes and products you sell', service: 'Work you charge for, no stock', material: 'Stock you use but do not sell (testers, bags, wrapping)' }[k]}</small></span></label>`).join('')}
+        ${(Object.keys(KIND_LABEL) as Kind[]).map((k) => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? 'checked' : ''}><span><b>${KIND_LABEL[k]}</b><small>${{ product: 'Perfumes, clothing and products you sell', service: 'Work you charge for, no stock', material: 'Stock you use but do not sell (testers, bags, wrapping)' }[k]}</small></span></label>`).join('')}
       </div>
     </div>
     <div class="grid-3">
@@ -180,7 +180,7 @@ export async function itemForm(p: Product | null, done: (id?: number) => void | 
     <div class="grid-3">
       <label class="field"><span>Brand <em class="muted">(optional)</em></span><input name="brand" maxlength="60" value="${esc(item.brand)}" placeholder="e.g. the maker's brand name"></label>
       <label class="field"><span>Variant <em class="muted">(optional)</em></span><input name="variant" maxlength="60" value="${esc(item.variant)}" placeholder="e.g. Intense, Rose, Vanilla"></label>
-      <label class="field"><span>Size <em class="muted">(optional)</em></span><input name="size" maxlength="40" value="${esc(item.size)}" placeholder="e.g. 100ml, 50ml, 12ml"></label>
+      <label class="field"><span>Size <em class="muted">(optional)</em></span><input name="size" maxlength="40" value="${esc(item.size)}" placeholder="e.g. 100ml, 50ml, M, XL, 32"></label>
     </div>
     <div class="grid-3">
       <label class="field"><span>Category</span><select name="category_id"><option value="">No category</option>${store.categories.map((c) => `<option value="${c.id}" ${item.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
