@@ -61,8 +61,11 @@ pub(crate) fn group(s: &str, n: usize) -> String {
 
 // ------------------------------------------------------------------ install id
 
+/// Annies Cosmetics has its own Install ID, different from eStock Manager's even when
+/// both apps are installed on the same computer, so the online store can tell the two
+/// shops apart (eStock uses the "estock-install-v1" prefix for the same machine).
 pub fn install_hash(machine: &str) -> [u8; 10] {
-    let digest = Sha256::digest(format!("estock-install-v1:{machine}").as_bytes());
+    let digest = Sha256::digest(format!("annies-cosmetics-install-v1:{machine}").as_bytes());
     let mut out = [0u8; 10];
     out.copy_from_slice(&digest[..10]);
     out
@@ -346,6 +349,16 @@ pub async fn fetch_online_license(app: tauri::AppHandle) -> Result<OnlineLicence
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn annies_install_id_differs_from_estock_on_the_same_computer() {
+        let estock = {
+            let d = Sha256::digest("estock-install-v1:machine-a".as_bytes());
+            let mut o = [0u8; 10]; o.copy_from_slice(&d[..10]); o
+        };
+        assert_ne!(install_hash("machine-a"), estock);
+        assert_eq!(install_hash("machine-a"), install_hash("machine-a"));
+    }
     use ed25519_dalek::{Signer, SigningKey};
 
     fn make_key(sk: &SigningKey, install: [u8; 10], issued: u16, expiry: u16) -> String {
